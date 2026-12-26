@@ -1,0 +1,3 @@
+I cleaned about 340k messy grocery orders through a reconciled waterfall (duplicates, UTC/IST timestamps, city spellings, test orders and linked refunds) and answered the 12 questions in SQL, each recomputed independently in pandas.
+I built contribution margin by city and hour band on a store-night grid, and read the free-delivery experiment per assigned user with randomisation checks, confidence intervals and weekly novelty decay.
+I shipped a Streamlit dashboard, a one-page CFO memo that separates the night programme decision from the fee-waiver decision, and an AI-use log including a reproduced place where AI was wrong.
