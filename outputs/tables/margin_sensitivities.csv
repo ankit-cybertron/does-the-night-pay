@@ -1,0 +1,28 @@
+sensitivity,night_margin_per_order_inr,delta_vs_base_inr,note
+store_scope_all_28_stores,-74.19532527689738,-52.6735507616808,Rejected scope; headline is 16 night-enabled
+gross_margin_rate_18%,-40.091212295947926,-18.56943778073135,
+night_store_cost_x1.2,-35.56805471833145,-14.046280203114875,
+gmv_x0.9_discount_held,-31.973445909416213,-10.451671394199636,
+rider_cost_+10_inr,-31.521774515216578,-10.0,
+gross_margin_rate_20%,-30.80649340558225,-9.28471889036567,
+night_store_cost_x1.1,-28.544914616774008,-7.023140101557431,
+gmv_x0.95_discount_held,-26.747610212316403,-5.225835697099825,
+rider_cost_+5_inr,-26.521774515216578,-5.0,
+refund_adjusted,-24.36332519510617,-2.8415506798895933,Decision track
+grid_57_nights,-22.775906676208976,-1.2541321609923983,Calendar-end sensitivity
+base_current,-21.521774515216578,0.0,
+grid_55_nights,-20.267642354224165,1.2541321609924125,Calendar-end sensitivity
+discounts_removed_margin_gain_only,-19.136968367242616,2.3848061479739613,Volume response unmodelled
+delivery_fee_plus_5_all_night_orders,-16.521774515216578,5.0,
+rider_cost_-5_inr,-16.521774515216578,5.0,
+gmv_x1.05_discount_held,-16.295938818116753,5.225835697099825,
+packaging_zero,-14.521774515216578,7.0,
+night_store_cost_x0.9,-14.498634413659133,7.023140101557445,
+gross_margin_rate_24%,-12.237055624850907,9.28471889036567,
+rider_cost_-10_inr,-11.521774515216578,10.0,
+delivery_fee_plus_10_all_night_orders,-11.521774515216578,10.0,
+gmv_x1.1_discount_held,-11.070103121016928,10.45167139419965,
+night_store_cost_x0.8,-7.475494312101688,14.04628020311489,
+delivery_fee_plus_15_all_night_orders,-6.521774515216578,15.0,
+gross_margin_rate_26%,-2.9523367344852254,18.569437780731352,
+no_store_cost,48.70962650035784,70.23140101557442,Sign flip: store cost is the whole story

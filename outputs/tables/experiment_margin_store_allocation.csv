@@ -1,0 +1,5 @@
+allocation_rule,margin_diff_per_assigned_user_inr
+no_store_cost_pre_store,-12.477386681906783
+store_split_equally_per_assigned_user,-12.477386681906783
+store_split_by_night_order_share,-19.260101848277642
+incremental_orders_bear_avg_store_cost_per_order,-19.260101848277642

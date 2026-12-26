@@ -1,0 +1,25 @@
+segment,component,per_order_inr,total_inr
+night,GMV,475.07597246362,13940154.260000002
+night,less discount (in goods base),-10.840027945336196,-318078.94
+night,goods margin 22% of (GMV-discount),102.13190779402242,2996856.5704
+night,plus delivery fee collected,11.577718706335412,339725.0
+night,net revenue,113.70962650035784,3336581.5704
+night,less rider cost,-58.0,-1701894.0
+night,less packaging,-7.0,-205401.0
+night,margin before store cost,48.70962650035784,1429286.5704
+night,less night store cost,-70.23140101557442,-2060800.0000000002
+night,contribution margin (literal),-21.521774515216578,-631513.4296000001
+night,less refund clawback 22% of refunds,-2.8415506798895813,-83379.6216
+night,contribution margin (refund-adjusted),-24.36332519510617,-714893.0512000003
+day,GMV,575.3007707278558,83063651.18
+day,less discount (in goods base),-11.726497025273057,-1693106.8199999998
+day,goods margin 22% of (GMV-discount),123.98634021456819,17901519.7592
+day,plus delivery fee collected,15.0,2165745.0
+day,net revenue,138.9863402145682,20067264.7592
+day,less rider cost,-34.81206236191241,-5026270.0
+day,less packaging,-7.0,-1010681.0
+day,margin before store cost,97.17427785265579,14030313.759200001
+day,less night store cost,-0.0,-0.0
+day,contribution margin (literal),97.17427785265579,14030313.759200001
+day,less refund clawback 22% of refunds,-2.2913515095267445,-330832.205
+day,contribution margin (refund-adjusted),94.88292634312904,13699481.554200001
