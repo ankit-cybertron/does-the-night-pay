@@ -1,6 +1,6 @@
 """Zippto Night Owl -- pandas answers to the 12 questions (Analyst-owned).
 
-Frozen definitions (docs/BUILD_INTERFACE.md, v4):
+Frozen definitions (definitions.yaml):
   Night = [00:00, 04:00) IST; since launch >= 2026-09-28 00:00 IST;
   day comparisons are since-launch; net GMV = GMV - refunds only;
   Q8 = 2+ *night* orders since launch; on-time = delivered <= promised;

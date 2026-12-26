@@ -119,7 +119,7 @@ def build_dashboard_data(delivered: pd.DataFrame, grid: pd.DataFrame,
                          ledger: dict, dq_rows: list,
                          defs: Definitions) -> dict:
     """Aggregates only (no PII): single source for Streamlit and any
-    React/Lovable front door. Shape follows frontend/sample_dashboard_data.json
+    React twin front door.
     (week = launch week 1..8, hour_band labels carry their range), with real
     computed values. Analyst-owned inference (experiment CIs, scenarios,
     bonus) is left null with a note rather than fabricated here; the native

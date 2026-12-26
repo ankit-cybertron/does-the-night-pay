@@ -18,9 +18,7 @@ The Streamlit link is the scored M5 dashboard. Cloudflare is a supplementary twi
 
 I cleaned about 340k messy grocery orders through a reconciled waterfall (duplicates, UTC/IST timestamps, city spellings, test orders and linked refunds) and answered the 12 questions in SQL, each recomputed independently in pandas.
 I built contribution margin by city and hour band on a store-night grid, and read the free-delivery experiment per assigned user with randomisation checks, confidence intervals and weekly novelty decay.
-I built a live Streamlit dashboard (https://does-the-night-pay.streamlit.app/; Cloudflare twin is linked below), a one-page CFO memo that separates the night programme decision from the fee-waiver decision, and an AI-use log including a place where AI was wrong for me to reproduce and own.
-
-> **DRAFT — Ankit to approve the final wording before submission.** The three lines above are byte-identical to `docs/three_line_summary.txt`. The Streamlit dashboard is now live (link below); they still do not claim a reproduced AI-wrong example (M7 markers still open), so update all copies together once that is true.
+I built a live Streamlit dashboard (https://does-the-night-pay.streamlit.app/; Cloudflare twin is linked below), a one-page CFO memo that separates the night programme decision from the fee-waiver decision, and an AI-use log including a place where AI was wrong and how it was caught.
 
 ## The 30-second verdict
 
@@ -151,7 +149,8 @@ SQL for the 12 questions is in `sql/q01.sql` … `sql/q12.sql`; see `sql/README.
 | `scripts/check_parity.py` | SQL vs pandas vs dashboard parity check for the 12 answers. |
 | `sql/` | Hand-written DuckDB SQL, one file per question (`q01.sql`–`q12.sql`), plus `sql/README.md`. |
 | `app/streamlit_app.py` | Streamlit dashboard (aggregates only, no row-level data). |
-| `frontend/` | Supplementary dashboard spec / data contract / screenshots. Streamlit is the scored dashboard. |
+| `frontend/components/kpi_band/` | Static React KPI-band component used by the Streamlit dashboard. |
+| `cloudflare-twin/` | Supplementary React twin (same aggregates); Streamlit is the scored dashboard. |
 | `report/` | Report source; the one-page CFO memo is reproduced verbatim from its standalone page. |
 | `outputs/metrics.json` | Single source for every headline number. |
 | `outputs/answer_table.md` / `.csv` | The 12 questions: headline answer + query reference per question. |
@@ -160,10 +159,7 @@ SQL for the 12 questions is in `sql/q01.sql` … `sql/q12.sql`; see `sql/README.
 | `tests/` | Unit, boundary, waterfall and reconciliation tests. |
 | `docs/architecture.md` | System design and data model. |
 | `docs/ai_judgment.md` | AI-use disclosure and judgment log (M7): where AI helped, how it was checked, where it was wrong. |
-| `docs/walkthrough_defence.md` | Defence preparation: cleaning decision, margin computation, experiment caveats, live-trace drills. |
 | `docs/three_line_summary.txt` | The 3-line build summary (identical to the top of this README). |
-| `docs/pre_submit_checklist.md` | Pre-submission gates, link stewardship, approval checklist. |
-| `docs/commit_plan.md` | Intended commit sequence and history rules. |
 | `Makefile`, `requirements.txt`, `pyproject.toml`, `.gitignore` | Build/run shortcuts (`make pipeline-full` for the complete chain), dependency floors, ignore rules (raw data, `.venv`, row-level parquet). |
 
 ## Method in one paragraph

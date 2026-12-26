@@ -6,7 +6,7 @@ before any row is dropped):
     raw -> drop test orders -> dedup on (order_id, status) -> cleaned
     cleaned splits into delivered (analysis population) / cancelled / refunded
 
-Frozen definitions (BUILD_INTERFACE.md v4): night = [00:00, 04:00) IST,
+Frozen definitions (definitions.yaml): night = [00:00, 04:00) IST,
 since launch >= 2026-09-28 00:00 IST, week_index 1..16 from 2026-08-03
 (launch weeks are 9..16). If definitions.yaml / zippto/config.py appear
 (Architect-owned) their values override the defaults below; absent them the
@@ -71,7 +71,7 @@ class Definitions:
         34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 42, 42,
     )
     n_nights: int = 56                               # 8 weeks since launch
-    source: str = "defaults (BUILD_INTERFACE v4)"
+    source: str = "defaults (definitions.yaml)"
 
 
 def load_definitions(repo_root: Path = REPO_ROOT) -> Definitions:

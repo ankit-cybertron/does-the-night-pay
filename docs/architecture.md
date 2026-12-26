@@ -193,15 +193,13 @@ sql/q01.sql … q12.sql       Testing — hand-written DuckDB SQL, one per quest
 sql/README.md               Testing — SQL table contract
 tests/                      Testing
 app/streamlit_app.py        Frontend — scored M5 dashboard
-frontend/                   Frontend — React twin spec + data contract (supplementary)
-report/                     Researcher — report draft / PDF build inputs
+frontend/components/        Static React KPI-band component for Streamlit
+cloudflare-twin/            Supplementary React twin (same aggregates)
+report/                     Report and CFO memo (markdown + PDF)
 docs/
-  BUILD_INTERFACE.md        Coordinator — frozen interface, schemas, ownership
-  architecture.md           Architect — this file
-  researcher_notes.md       Researcher
-  walkthrough_defence.md    Manager
-  ai_judgment.md            Manager (M7, Ankit's own process only)
-  audit_*.md, fork_*.md     Audit
+  architecture.md           This file
+  ai_judgment.md            AI judgment log (M7)
+  three_line_summary.txt    3-line build summary
 outputs/
   metrics.json              committed — headline values, single source
   answer_table.csv/.md      committed — Q1–Q12 answers with queries

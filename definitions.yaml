@@ -13,7 +13,7 @@
 # Changing a definition means editing this file and re-running the
 # pipeline -- never editing a constant in one module.
 #
-# Frozen at v4 (27 Dec 2026). Values marked "expected" are preliminary
+# Frozen definitions (27 Dec 2026). Values marked "expected" are
 # reconciliation targets from profiling the raw file: the pipeline must
 # COMPUTE them and check against them, never copy them into an answer.
 

@@ -64,7 +64,7 @@ def _has_orders(directory: Path) -> bool:
 def resolve_data_dir() -> Path:
     """Resolve the raw-data directory, in the frozen interface order.
 
-    1. ``$ZIPpto_DATA_DIR`` if set (exact spelling from BUILD_INTERFACE.md;
+    1. ``$ZIPpto_DATA_DIR`` if set (
        ``ZIPTO_DATA_DIR`` is also honoured as a convenience alias).
     2. ``data/raw/`` inside the repo, if it contains orders.csv.
     3. ``../../dataset/extracted/`` relative to the repo root, per the

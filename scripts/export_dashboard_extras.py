@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Merge analyst-owned extras from outputs/metrics.json into the dashboard
 aggregates, so NO number shown by Streamlit/React is hardcoded in frontend
-code. Also rewrites both copies as strict JSON (allow_nan=False): empty
+code. Also re-emits both copies as strict JSON (allow_nan=False): empty
 cube cells become null, never the invalid NaN literal.
 
 Run after pipeline + finalise:  python scripts/export_dashboard_extras.py

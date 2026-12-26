@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 
-# --- palette (mirrored in app/streamlit_app.py and frontend/lovable_spec.md)
+# --- palette (mirrored in app/streamlit_app.py)
 INK = "#14213D"        # headings / primary text
 BODY = "#334155"       # body text
 MUTED = "#64748B"      # axis labels, captions
@@ -205,7 +205,7 @@ def grouped_bars(categories, series, title, subtitle=None, ylabel=None,
     return _finish(fig, ax, title, subtitle, ylabel=ylabel)
 
 
-if __name__ == "__main__":  # smoke test with preliminary-spec numbers
+if __name__ == "__main__":  # smoke test
     import os
     os.makedirs("/tmp/charts_smoke", exist_ok=True)
     save(margin_waterfall([
@@ -213,7 +213,7 @@ if __name__ == "__main__":  # smoke test with preliminary-spec numbers
         ("Delivery fee", 12.50, "delta"), ("Rider (night)", -58.0, "delta"),
         ("Packaging", -7.0, "delta"), ("Before store", 48.71, "total"),
         ("Store cost/order", -70.23, "delta"), ("Fully loaded", -21.52, "total"),
-    ], subtitle="Night, since launch — preliminary sample values"),
+    ], subtitle="Night, since launch"),
         "/tmp/charts_smoke/waterfall.png")
     save(weekly_lift_decay(list(range(1, 9)),
                            [36.6, 28, 21, 15, 10, 6, 3.7, 0.0]),

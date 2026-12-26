@@ -2,11 +2,9 @@
 
 Are midnight-to-4 AM grocery orders making or losing money?
 
-Data contract (aggregates only, no PII — see frontend/README.md):
-  1. outputs/dashboard_data.json   (pipeline output, preferred)
+Data contract (aggregates only, no PII):
+  1. outputs/dashboard_data.json   (pipeline output)
   2. outputs/tables/kpi_cube.csv   (optional cube override, same columns)
-  3. frontend/sample_dashboard_data.json (SAMPLE preliminary numbers,
-     banner-labelled; only until the pipeline lands)
 
 Filtered-margin semantics (frozen, spec §2.5/§6) — two KPIs, never one
 that silently changes meaning:
@@ -176,9 +174,8 @@ st.markdown("<style>" + _font_css() + """
 # ---------------------------------------------------------------- data layer
 @st.cache_data(show_spinner=False)
 def load_data():
-    """Return (data dict, source label). Pipeline JSON wins; sample is last."""
-    for path, label in [(ROOT / "outputs" / "dashboard_data.json", "pipeline"),
-                        (ROOT / "frontend" / "sample_dashboard_data.json", "sample")]:
+    """Return (data dict, source label) from the pipeline aggregates."""
+    for path, label in [(ROOT / "outputs" / "dashboard_data.json", "pipeline")]:
         if path.exists():
             try:
                 data = json.loads(path.read_text())
@@ -241,7 +238,7 @@ data, source = load_data()
 if data is None:
     owl_title()
     st.warning("No dashboard aggregates found yet. Run the pipeline to produce "
-               "`outputs/dashboard_data.json` (contract in `frontend/README.md`), "
+               "`outputs/dashboard_data.json`, "
                "then reload. No numbers are shown rather than invented ones.")
     st.stop()
 
@@ -279,11 +276,6 @@ with st.sidebar:
                "(assigned-user denominators). Early [04,06) has no delivered "
                "orders since launch — an empty slice is a finding, not a bug.")
 st.query_params.update(city=city, band=band, week=week, group=group)
-
-if source == "sample" or meta.get("is_sample"):
-    st.warning("**SAMPLE DATA** — preliminary spec numbers for layout/integration only. "
-               "The pipeline's `outputs/dashboard_data.json` replaces this automatically; "
-               "do not quote these figures.", icon="⚠️")
 
 
 def filtered(frame, use_group=True):
