@@ -15,8 +15,8 @@ Public pages conflicted on the deadline (rules page: 26 Dec 11:59 PM IST; main/r
 
 ## 1. Artefact correctness (local, before push)
 
-- [ ] Pipeline runs end-to-end from the raw dataset: `scripts/run_pipeline.py` (or `make pipeline`) completes clean.
-- [ ] Tests green: `.venv/bin/python -m pytest tests/ -q`.
+- [ ] Full chain runs end-to-end from the raw dataset: `make pipeline-full` completes clean (not `run_pipeline.py` alone — that is stage 1 only).
+- [ ] Tests green: `.venv/bin/python tests/run_tests.py` (26/26; pytest is not a dependency).
 - [ ] Parity green: `scripts/check_parity.py` — SQL vs pandas vs dashboard defaults agree on all 12 answers.
 - [ ] `outputs/metrics.json` regenerated in the same run as the report/dashboard data; no stale aggregates.
 - [ ] README headline placeholders (`{{...}}`) all replaced from `metrics.json`; grep for `{{` returns nothing in README/report/memo.

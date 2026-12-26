@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render report/report.md + cfo_memo.md to PDF (reportlab, no external assets)."""
-import re
+import base64, io, re
 from pathlib import Path
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -12,6 +12,10 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
 ROOT = Path(__file__).resolve().parents[1]
 INK = colors.HexColor("#14213D"); MUTED = colors.HexColor("#64748B")
 AMBER = colors.HexColor("#E8A33D"); GRID = colors.HexColor("#E2E8F0")
+def _owl_image(mm_size):
+    png = ROOT / "assets/owl.png"; b64 = ROOT / "assets/owl.png.b64"
+    src = str(png) if png.exists() else io.BytesIO(base64.b64decode("".join(b64.read_text().split())))
+    return Image(src, width=mm_size*mm, height=mm_size*mm)
 def st(name, **kw):
     base = dict(fontName="Helvetica", textColor=INK, leading=14, fontSize=10, alignment=TA_LEFT)
     base.update(kw); return ParagraphStyle(name, **base)
@@ -21,6 +25,7 @@ S = {"h1": st("h1", fontSize=20, leading=24, fontName="Helvetica-Bold", spaceAft
      "body": st("body", spaceAfter=5), "small": st("small", fontSize=8.5, leading=11, textColor=MUTED),
      "cell": st("cell", fontSize=8.2, leading=10.5), "cellh": st("cellh", fontSize=8.2, leading=10.5, fontName="Helvetica-Bold", textColor=colors.white)}
 def esc(t):
+    t = re.sub(r"<img[^>]*>", "", t)  # owl is drawn in the PDF header, not inline
     t = t.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
     t = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"`([^`]+)`", r"<font face='Courier' size='8.5'>\1</font>", t)
@@ -39,11 +44,18 @@ def render(md_path, pdf_path, title, subtitle, one_page=False, chart_after=None)
     if one_page:
         S["body"]=st("body1", fontSize=8.0, leading=9.8, spaceAfter=2.5)
         S["h1"]=st("h11", fontSize=16, leading=19, fontName="Helvetica-Bold", spaceAfter=3)
-        S["h2"]=st("h21", fontSize=11, leading=13, fontName="Helvetica-Bold", spaceBefore=7, spaceAfter=3)
+        S["h2"]=st("h21", fontSize=11, leading=13, fontName="Helvetica-Bold", spaceBefore=5, spaceAfter=2)
         S["cell"]=st("cell1", fontSize=7.8, leading=9.5); S["cellh"]=st("cellh1", fontSize=7.8, leading=9.5, fontName="Helvetica-Bold", textColor=colors.white)
     lines = md_path.read_text().splitlines(); story = []
-    story += [Paragraph(esc(title), S["h1"]), Paragraph(esc(subtitle), S["small"]),
-              Spacer(1,4), HRFlowable(width="100%", color=AMBER, thickness=1.2), Spacer(1,6)]
+    owl_mm = 14 if one_page else 20
+    header = Table([[_owl_image(owl_mm),
+                     [Paragraph(esc(title), S["h1"]), Paragraph(esc(subtitle), S["small"])]]],
+                   colWidths=[(owl_mm+4)*mm, (180 if not one_page else 186)*mm-(owl_mm+4)*mm])
+    header.setStyle(TableStyle([("VALIGN",(0,0),(-1,-1),"MIDDLE"),
+        ("LEFTPADDING",(0,0),(-1,-1),0),("RIGHTPADDING",(0,0),(-1,-1),0),
+        ("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),0)]))
+    story += [header, Spacer(1,2 if one_page else 4),
+              HRFlowable(width="100%", color=AMBER, thickness=1.2), Spacer(1,4 if one_page else 6)]
     i = 0; inserted = set()
     while i < len(lines):
         ln = lines[i].rstrip()
@@ -89,7 +101,7 @@ def render(md_path, pdf_path, title, subtitle, one_page=False, chart_after=None)
         story.append(Paragraph(esc(" ".join(buf)), S["body"]))
     mg = 12*mm if one_page else 15*mm
     doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, leftMargin=mg, rightMargin=mg,
-                            topMargin=12*mm if one_page else 16*mm, bottomMargin=14*mm if one_page else 18*mm, title=title)
+                            topMargin=9*mm if one_page else 16*mm, bottomMargin=14*mm if one_page else 18*mm, title=title)
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     print(pdf_path, pdf_path.stat().st_size)
 if __name__ == "__main__":

@@ -1,6 +1,17 @@
-# Walkthrough defence — does-the-night-pay
+# <img src="../assets/owl.svg" alt="Night owl" width="56" align="absmiddle" /> Walkthrough defence — does-the-night-pay
 
 Preparation for a 15–20 minute, one-attempt walkthrough. Expected probes: how the code is structured, a cleaning decision, the margin computation, whether the experiment result could be wrong, what broke and how it was fixed, and where AI helped / was not used.
+
+**Opening 30 seconds (say this first, then let them probe):** "Zippto
+launched midnight-to-4 AM delivery and waived the fee for half its users.
+The CFO said nights burn cash; Growth said they build a habit. My answer:
+both are half right. A night order earns about ₹48.71 before store cost
+and loses about ₹21.52 after it, so the problem is density, not demand.
+The waiver lifts orders about 14.9% pooled, but the lift decays across
+weeks and each incremental order loses money. So: shrink the footprint
+from 16 night stores toward 10 as a retention-gated pilot, end the blanket
+waiver, exit no city. Every number was computed twice, in SQL and pandas,
+and I can trace any of them live."
 
 **Answer structure for every probe:** definition → formula/method → validation → alternative considered → limitation. Say the definition first; most traps in this dataset are definition traps, not arithmetic traps.
 

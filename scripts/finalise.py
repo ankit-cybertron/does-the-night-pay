@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Coordinator integration: charts, placeholder substitution, dashboard bonus merge.
-Numbers come only from outputs/metrics.json + outputs/tables (single source)."""
-import json, re
+"""Coordinator integration: charts + dashboard bonus merge (step 6 of
+`make pipeline-full`). Numbers come only from outputs/metrics.json +
+outputs/tables (single source). Idempotent and prose-safe: this script
+never edits README/report/memo text. The old placeholder-substitution
+pass was retired once the prose became final -- re-running it reverted
+live URLs to "pending" and duplicated substituted phrases."""
+import json, math
 from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,44 +56,16 @@ d["bonus"] = {"halo": BO.get("halo"), "forecast": {k: BO["forecast"].get(k) for 
     ["form","backtest_best_method_by_mae","interval_backtest_coverage","scenarios_4wk","caveats"]},
     "chat": BO.get("chat")}
 d["experiment_inference"] = EX
-dp.write_text(json.dumps(d, indent=1))
+def _strict(obj):
+    if isinstance(obj, float) and not math.isfinite(obj):
+        return None
+    if isinstance(obj, dict):
+        return {k: _strict(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_strict(v) for v in obj]
+    return obj
+
+
+dp.write_text(json.dumps(_strict(d), indent=1, allow_nan=False) + "\n")
 print("dashboard_data bonus merged, keys:", list(d.keys()))
 
-# --- placeholder substitution ---
-def sub(path, mapping, strip_verify=True):
-    t = path.read_text()
-    for k, v in mapping.items(): t = t.replace("{{"+k+"}}", v)
-    if strip_verify:
-        t = re.sub(r"\s*`\[VERIFY: [^]]+\]`", "", t)
-        t = re.sub(r"\[VERIFY: [^]]+\]", "", t)
-    path.write_text(t); return t
-
-readme_map = {
- "margin_night_per_order": "Rs -21.52/order", "margin_day_per_order": "Rs +97.17/order",
- "margin_night_refund_adjusted_per_order": "Rs -24.36/order",
- "worst_city_night_margin": "Hyderabad", "worst_city_night_margin_per_order": "Rs -52.14",
- "worst_city_orders_per_store_night": "22.6",
- "night_share_pct": "16.89%", "night_repeat_rate_pct": "85.72%",
- "exp_orders_per_user_treatment": "0.7467", "exp_orders_per_user_control": "0.6501",
- "exp_lift_pct": "+14.85%", "exp_lift_ci": "bootstrap 95% CI about +10.3% to +19.7%",
- "exp_novelty_summary": "lift decays from +36.6% in week 1 to about 0% by week 8 (weeks 5-8 +7.46%), so pooled lift overstates steady state",
- "on_time_night_pct": "80.31%", "on_time_day_pct": "66.58%",
- "refund_rate_night_pct": "2.72%", "refund_rate_day_pct": "1.81%",
- "cfo_decision_one_line": "pilot footprint consolidation (16 to 10 night stores, retention-gated), withdraw the blanket fee waiver and restore Rs 25; do not exit a city on this evidence",
- "dashboard_live_url": "(pending Ankit approval to deploy; run locally: streamlit run app/streamlit_app.py)",
- "report_public_url": "report/report.pdf in this repo (public link pending Ankit approval)",
-}
-sub(ROOT/"README.md", readme_map, strip_verify=False)
-for p in [ROOT/"report/report.md", ROOT/"report/cfo_memo.md", ROOT/"docs/researcher_notes.md"]:
-    sub(p, {})
-# fix report sentences that referenced draft placeholders / pending links
-rp = ROOT/"report/report.md"; t = rp.read_text()
-t = t.replace("Figures marked `` in this draft are preliminary values pending final pipeline substitution under that key; they are labelled, never silently final.",
-              "All figures were re-derived in the build pipeline and cross-checked SQL vs pandas (12/12 parity).")
-t = re.sub(r"Figures marked.*?never silently final\.", "All figures were re-derived in the build pipeline and cross-checked SQL vs pandas (12/12 parity).", t, flags=re.S)
-t = t.replace("Live dashboard: Streamlit app (`app/streamlit_app.py`), link in README .",
-              "Live dashboard: Streamlit app (`app/streamlit_app.py`); public link pending Ankit approval to deploy (see README).")
-t = t.replace("Incidence ", "Incidence 18.1% of night orders (NIGHT15) ")
-rp.write_text(t)
-print("placeholders substituted; remaining VERIFY:", sum(p.read_text().count("VERIFY") for p in [rp, ROOT/"report/cfo_memo.md", ROOT/"README.md"]))
-print("remaining {{ in README:", (ROOT/"README.md").read_text().count("{{"))

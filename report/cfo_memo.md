@@ -1,12 +1,12 @@
-# CFO memo — Zippto Night Owl: two decisions, not one
+# <img src="../assets/owl.svg" alt="Night owl" width="56" align="absmiddle" /> CFO memo — Zippto Night Owl: two decisions, not one
 
 **To:** CFO, Zippto · **From:** Data analysis, Night Owl readout (8 weeks since 28 Sep 2026 launch) · **Subject:** Night programme footprint and the free-delivery waiver
 
-> Figures trace to `outputs/metrics.json` / `outputs/answer_table.md`; values re-derived in build, SQL/pandas parity 12/12.
+> **Ask: approve the 16→10 consolidation pilot and the end of the blanket waiver.** Figures trace to `outputs/metrics.json`; SQL/pandas parity 12/12.
 
 ## Recommendation
 
-**Decision 1 — Programme footprint: shrink it, do not close it, do not keep 16 stores as-is.** Pilot consolidation from 16 night stores (4/city) toward 10 (3/3/2/2), gated on measured order retention. Do not exit any city: the ranking is a footprint-to-customer-base mismatch, not a demand verdict (Evidence 1). Closing is justified only under the unmeasured avoidability/spillover conditions below.
+**Decision 1 — Programme footprint: shrink it, do not close it, do not keep 16 stores as-is.** Pilot consolidation from 16 night stores (4/city) toward 10 (Bengaluru 3, Mumbai 3, Gurugram 2, Hyderabad 2 — the two denser cities, 45.0 and 40.1 orders/store-night, keep 3; the two thinner, 23.4 and 22.6, go to 2), gated on measured order retention. Do not exit any city: the ranking is a footprint-to-customer-base mismatch, not a demand verdict (Evidence 1). Closing is justified only under the unmeasured avoidability/spillover conditions below.
 
 **Decision 2 — Fee waiver: withdraw the blanket free-delivery waiver and restore the ₹25 night fee.** It improves margin in every scenario branch and fixes nights in none: necessary, not sufficient. Any replacement incentive (e.g. targeted promo) is untested and needs its own experiment.
 
@@ -16,9 +16,9 @@
 
 **2. The waiver buys decaying orders at a loss.** The randomised waiver lifts night orders per assigned user by about +14.9% pooled, with no conversion effect and strong weekly decay (about +36.6% in week 1 to about 0% by week 8; weeks 5–8 still about +7.5%, so "decayed to zero" is window-dependent). Fee forgone is about ₹193 per incremental order and incremental margin about −₹129 per incremental order. The pooled lift overstates the steady state we would be paying for.
 
-**3. No measured day halo pays for the night loss.** The randomised waiver's effect on day ordering is null within a tight money bound. That bounds the *waiver's* day effect only: night availability was never randomised (no no-nights control), so Growth's habit claim is unidentified — neither confirmed nor refuted — and cannot carry a measured loss.
+**3. No day halo pays for the night loss.** Primary (unadjusted ITT) day-margin effect is +₹5.01/assigned user, 95% CI [−₹1.07, +₹11.09], p=0.106; the CUPED sensitivity is small and positive, +₹5.42/user, CI [+₹0.51, +₹10.32], p=0.030 — not a clean null, but economically immaterial: even the unadjusted upper bound is worth at most about ₹2.34 lakh over 8 weeks in the free group, against a ₹6.32 lakh night loss. That bounds the *waiver's* day effect only: night availability was never randomised (no no-nights control), so Growth's habit claim is unidentified — neither confirmed nor refuted — and cannot carry a measured loss.
 
-## Corrected scenario figures (regime- and frame-labelled)
+## Scenarios (regime-labelled; do not mix frames)
 
 | Scenario | Margin/order | Frame |
 |---|---|---|
@@ -26,10 +26,9 @@
 | All pay ₹25, volume unchanged | −₹8.10 | Retrospective counterfactual |
 | All pay ₹25, pooled lift removed (30.47 orders/store-night) | −₹13.34 | Retrospective counterfactual |
 | Above, then volume ×1.2 (36.57) | −₹0.76 | Hypothetical growth on the no-waiver base |
-| Break-even, all-pay-₹25 regime | 37.02 orders/store-night = 1.215× no-waiver volume | Threshold |
 | Forward run-rate at weeks 7–8 volume | about −₹10.38/order | Forward, waiver removed |
 
-Retrospective 8-week night loss: about ₹6.32 lakh current vs about ₹3.64 lakh with the waiver removed (pooled lift removed). Frames are labelled and must not be mixed; an earlier "+₹3.61 after 20% growth" figure is withdrawn (growth applied to waiver-inflated volume). Assumptions: ₹25 restored on previously waived orders only (verified: night control 100% ₹25, free 100% ₹0), AOV/mix constant, store cost fixed, refund-adjusted margin about ₹2.84/order lower, waiver-removal reversibility unidentified.
+Retrospective 8-week night loss: about ₹6.32 lakh current vs about ₹3.64 lakh with the waiver removed (pooled lift removed); an earlier "+₹3.61 after 20% growth" figure is withdrawn (it double-counted the lift). Assumptions: ₹25 restored on previously waived orders only (verified: night control 100% ₹25, free 100% ₹0), AOV/mix constant, store cost fixed, refund-adjusted margin about ₹2.84/order lower, waiver-removal reversibility unidentified.
 
 ## Risks and the conditions that flip the footprint decision
 

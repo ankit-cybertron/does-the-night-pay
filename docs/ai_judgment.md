@@ -1,6 +1,16 @@
-# AI judgment log (M7)
+# <img src="../assets/owl.svg" alt="Night owl" width="56" align="absmiddle" /> AI judgment log (M7)
 
-Where AI helped, how it was checked, and where it was wrong. Written to be read by a marker and defended live: every claim below should be one Ankit can reproduce or point to in the repo. Items marked `[ANKIT: rewrite]` are drafts of his judgment, not his words yet — he must rewrite them in his own voice, correct anything that does not match what he actually did, and delete anything he cannot defend. A polished log he cannot defend is worse than a shorter honest one.
+The honest version, in three parts: where AI helped, how it was checked,
+and where it was wrong. The wrong parts are the point. A log with no
+failures in it is marketing; this one names the traps AI walked into, what
+caught them, and the guard that now exists. Written to be read by a marker and defended live: every claim below should be one Ankit can reproduce or point to in the repo. Items marked `[ANKIT: rewrite]` are drafts of his judgment, not his words yet — he must rewrite them in his own voice, correct anything that does not match what he actually did, and delete anything he cannot defend. A polished log he cannot defend is worse than a shorter honest one.
+
+> **ANKIT TO COMPLETE BEFORE SUBMISSION — this log is not final yet.**
+> - [ ] Reproduce personally: exact-row dedup counts (1,133 vs 3,702), refund `-R` join (0 vs 100% linkage), scenario double-count, one hand margin, Q12 denominators.
+> - [ ] Rewrite every `[ANKIT: rewrite]` item in your own first-person words; delete anything you did not actually do/check.
+> - [ ] Pick the one AI-wrong example to lead with in the walkthrough and own it from your reproduction.
+> - [ ] Confirm/delete each line under "Where AI was not used"; add anything done unaided.
+> - [ ] Only then delete the markers. Until then they stay visible on purpose — do not submit with them unresolved, and do not delete them pretending this is done.
 
 ## Disclosure: how this was built
 

@@ -1,12 +1,26 @@
-# <img src="assets/owl.svg" alt="Night owl" width="44" align="absmiddle" /> does-the-night-pay
+# <img src="assets/owl.svg" alt="Night owl" width="64" align="absmiddle" /> does-the-night-pay
 
 Are midnight-to-4 AM grocery orders making or losing money? Unit economics, a free-delivery experiment readout, and a live dashboard on 340k messy orders.
 
 I cleaned about 340k messy grocery orders through a reconciled waterfall (duplicates, UTC/IST timestamps, city spellings, test orders and linked refunds) and answered the 12 questions in SQL, each recomputed independently in pandas.
 I built contribution margin by city and hour band on a store-night grid, and read the free-delivery experiment per assigned user with randomisation checks, confidence intervals and weekly novelty decay.
-I shipped a Streamlit dashboard, a one-page CFO memo that separates the night programme decision from the fee-waiver decision, and an AI-use log including a reproduced place where AI was wrong.
+I built a Streamlit dashboard (deploy pending; live Cloudflare and Lovable twins are linked below), a one-page CFO memo that separates the night programme decision from the fee-waiver decision, and an AI-use log including a place where AI was wrong for me to reproduce and own.
 
-> The three lines above are byte-identical to `docs/three_line_summary.txt` and are the text to use wherever a 3-line build summary is requested. If one copy changes, change all copies in the same commit and re-check line count.
+> **DRAFT — Ankit to approve the final wording before submission.** The three lines above are byte-identical to `docs/three_line_summary.txt`. They deliberately do not claim a shipped/live Streamlit dashboard (deploy pending) or a reproduced AI-wrong example (M7 markers still open); update all copies together once those are true.
+
+## The 30-second verdict
+
+> **Nights lose money on density, not on demand.** A night order earns about
+> +₹48.71 before night store cost and about −₹21.52 after it. The order
+> itself works; spreading ₹2,300 per store-night over about 32.7 orders
+> does not. So the fix is a smaller footprint and an end to the blanket
+> fee waiver, not closing nights and not exiting a city.
+
+**Read it your way:** CFO in a hurry → [the one-page memo](report/cfo_memo.md).
+Judge checking the work → [report](report/report.md) §1, §3, §4, §5, in that
+order. Engineer checking reproducibility → "How to run" below, then
+[architecture](docs/architecture.md). Every route ends at the same numbers:
+they live once, in `outputs/metrics.json`.
 
 ## What this is
 
@@ -29,21 +43,19 @@ Full definitions live in `definitions.yaml` (single source); every headline numb
 
 ## Headline findings
 
-     Do not hand-type numbers from memory or from preliminary prototypes.
-     Keep the placeholder names in the commit that fills them so the diff is auditable. -->
-
 - **Night margin per order (since launch, cost-sheet-literal):** Rs -21.52/order vs day Rs +97.17/order. Refund-adjusted decision track: night Rs -24.36/order.
 - **Worst city at night:** Hyderabad at Rs -52.14 per night order, on 22.6 orders per store-night.
 - **Night share and repeat:** nights are 16.89% of orders since launch; 85.72% of customers with a night order placed 2+ night orders (cohort censoring caveat in the report — recent cohorts have had less time to repeat).
 - **Experiment:** night orders per assigned user, free-delivery 0.7467 vs control 0.6501, a lift of +14.85% (95% CI bootstrap 95% CI about +10.3% to +19.7%). Weekly pattern / novelty: lift decays from +36.6% in week 1 to about 0% by week 8 (weeks 5-8 +7.46%), so pooled lift overstates steady state.
 - **Operations:** on-time night 80.31% vs day 66.58% (note the promise differs: 15 minutes at night vs 10 by day); refund rate night 2.72% vs day 1.81%.
-- **Decision (CFO memo):** pilot footprint consolidation (16 to 10 night stores, retention-gated), withdraw the blanket fee waiver and restore Rs 25; do not exit a city on this evidence
+- **Day halo:** primary unadjusted day-margin effect +Rs 5.01/assigned user (95% CI [-Rs 1.07, +Rs 11.09], p=0.106); CUPED sensitivity small and positive, +Rs 5.42/user (CI [+Rs 0.51, +Rs 10.32], p=0.030). Not a clean null, but economically immaterial: upper bound about Rs 2.34 lakh over 8 weeks vs the Rs 6.32 lakh night loss.
+- **Decision (CFO memo):** pilot footprint consolidation (16 to 10 night stores, retention-gated), withdraw the blanket fee waiver and restore Rs 25; do not exit a city on this evidence.
 
 The full answer table for the 12 questions is in `outputs/answer_table.md` (and `.csv`), each answer with its query in `sql/`.
 
 ## How to run
 
-Prerequisites: Python 3.12. Dependencies are pinned in `requirements.txt` / `pyproject.toml` (duckdb, streamlit, pandas, numpy, scipy, matplotlib, plotly, reportlab, pyyaml).
+Prerequisites: Python 3.12. Dependencies are declared with minimum-version floors in `requirements.txt` / `pyproject.toml` (duckdb, streamlit, pandas, numpy, scipy, matplotlib, plotly, reportlab, pyyaml) — floors, not exact pins.
 
 ### 1. Get the data (not redistributed here)
 
@@ -68,12 +80,23 @@ export ZIPpto_DATA_DIR=/path/to/extracted-dataset
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/run_pipeline.py
-# or, equivalently:
-make pipeline
+make pipeline-full
 ```
 
-The pipeline cleans the raw orders through a fixed-order waterfall with a ledger per rule, builds the store-night grid and experiment facts, computes margin and the experiment readout, answers the 12 questions, and writes aggregates to `outputs/` (`metrics.json`, `answer_table.csv`/`.md`, `tables/*.csv`, `charts/*.png`, `dashboard_data.json`). Row-level cleaned data (`outputs/cleaned_orders.parquet`, `outputs/refunds.parquet`) is written locally only and is gitignored — it contains customer-level records and is never committed.
+`make pipeline-full` is the complete, safe re-run chain, in order:
+
+```bash
+.venv/bin/python scripts/run_pipeline.py          # 1. clean waterfall, store-night grid, base dashboard aggregates
+.venv/bin/python -m zippto.answers                # 2. 12 answers -> metrics.json + answer_table
+.venv/bin/python -m zippto.margin                 # 3. unit economics, scenarios, promo
+.venv/bin/python -m zippto.experiment             # 4. experiment readout (ITT, novelty, placebo)
+.venv/bin/python -m zippto.bonus                  # 5. halo, forecast, chat gate
+.venv/bin/python scripts/finalise.py              # 6. charts + bonus/experiment merge into dashboard_data.json
+.venv/bin/python scripts/export_dashboard_extras.py  # 7. decision/scenario/break-even extras; strict JSON (no NaN)
+.venv/bin/python scripts/build_report_pdf.py      # 8. report/report.pdf + report/cfo_memo.pdf
+```
+
+Do not stop after step 1 and call it a re-run: `scripts/run_pipeline.py` alone (`make pipeline`) is only the cleaning stage. It preserves any enriched dashboard extras already present, but margin/experiment/bonus numbers, charts and PDFs are only refreshed by the full chain above. Row-level cleaned data (`outputs/cleaned_orders.parquet`, `outputs/refunds.parquet`) is written locally only and is gitignored — it contains customer-level records and is never committed.
 
 ### 3. Run the dashboard
 
@@ -83,20 +106,22 @@ The pipeline cleans the raw orders through a fixed-order waterfall with a ledger
 
 The dashboard reads only committed aggregates (`outputs/dashboard_data.json` / `outputs/metrics.json`), so it runs from a clean clone without the raw dataset. Filters: city, hour band, week, experiment group (single-select-or-all, so repeat-rate and store-cost semantics stay exact), with drill-down city → store → store-night aggregates. If the hosted copy has gone to sleep after inactivity, use its wake button; the data does not change while it sleeps.
 
-Live React twin (Lovable): https://does-the-night-pay.lovable.app
-Scored Streamlit dashboard: deploy pending (run locally: streamlit run app/streamlit_app.py)
-Cloudflare Pages twin: publish pending
-Public report: [report/report.md](report/report.md) · CFO memo: [report/cfo_memo.md](report/cfo_memo.md)
+- **Scored Streamlit dashboard: deploy pending** — no live Streamlit link is claimed yet. Run locally: `.venv/bin/streamlit run app/streamlit_app.py`.
+- **Cloudflare Pages twin (live, supplementary, Git-linked):** https://does-the-night-pay.pages.dev
+- **Lovable React twin (live, supplementary):** https://does-the-night-pay.lovable.app — note this twin is a reduced slice (some GMV/weekly/distribution aggregates unavailable); prefer the Cloudflare twin or the local Streamlit app for full filters.
+- **Report:** [report/report.md](report/report.md) · **CFO memo:** [report/cfo_memo.md](report/cfo_memo.md)
 
-Note: binary files (report/memo PDFs, chart and screenshot PNGs) are not stored in this repo snapshot; the PDFs are hosted on the Lovable/Cloudflare twin sites, and charts regenerate from the pipeline.
+Note on binaries: snapshot pushes are UTF-8 only, so PDFs, fonts and PNGs ship as base64 text (`cloudflare-twin/public/*.pdf.b64`, `app/fonts/*.woff2.b64`, `assets/*.png.b64`) and decode at build/run time (Cloudflare build runs `scripts/decode-pdfs.mjs`; Streamlit reads the font `.b64` files directly). Markdown sources are canonical; PDFs regenerate with `scripts/build_report_pdf.py`.
 
 
 ### 4. Run the tests and parity checks
 
 ```bash
-.venv/bin/python -m pytest tests/ -q
-.venv/bin/python scripts/check_parity.py
+.venv/bin/python tests/run_tests.py
+.venv/bin/python scripts/check_parity.py --no-pipeline
 ```
+
+`tests/run_tests.py` is the supported test runner (26 tests, no pytest dependency; pytest is not in `requirements.txt`). `check_parity.py --no-pipeline` checks SQL/pandas parity against the committed aggregates without re-running the cleaning stage.
 
 Tests cover boundary cases (00:00 / 04:00 IST, the launch instant, UTC→IST conversions such as 18:30Z = 00:00 IST), the cleaning waterfall closing exactly, reconciliation identities (counts exact, money to the paisa), and the store-night spine (16 night-enabled stores × 56 nights). `check_parity.py` recomputes the 12 answers in pandas and compares them against the SQL results; any mismatch fails loudly rather than printing a warning.
 
@@ -108,7 +133,8 @@ SQL for the 12 questions is in `sql/q01.sql` … `sql/q12.sql`; see `sql/README.
 |---|---|
 | `definitions.yaml` | Frozen definitions: night window, launch date, hour bands, cost rules. One definition, used everywhere. |
 | `zippto/` | Python package: `config.py` (paths/definitions), `cleaning.py` (waterfall + rule ledgers), `margin.py`, `experiment.py`, `answers.py` (pandas recomputation), `bonus.py`, `charts.py`, `pipeline.py` (orchestration). |
-| `scripts/run_pipeline.py` | End-to-end pipeline entry point. |
+| `scripts/run_pipeline.py` | Stage 1 only: cleaning waterfall, store-night grid, base dashboard aggregates. Full re-run is `make pipeline-full` (see How to run). |
+| `scripts/finalise.py`, `scripts/export_dashboard_extras.py`, `scripts/build_report_pdf.py` | Charts + dashboard extras merge (strict JSON) and PDF rendering; steps 6–8 of the full chain. |
 | `scripts/check_parity.py` | SQL vs pandas vs dashboard parity check for the 12 answers. |
 | `sql/` | Hand-written DuckDB SQL, one file per question (`q01.sql`–`q12.sql`), plus `sql/README.md`. |
 | `app/streamlit_app.py` | Streamlit dashboard (aggregates only, no row-level data). |
@@ -125,7 +151,7 @@ SQL for the 12 questions is in `sql/q01.sql` … `sql/q12.sql`; see `sql/README.
 | `docs/three_line_summary.txt` | The 3-line build summary (identical to the top of this README). |
 | `docs/pre_submit_checklist.md` | Pre-submission gates, link stewardship, approval checklist. |
 | `docs/commit_plan.md` | Intended commit sequence and history rules. |
-| `Makefile`, `requirements.txt`, `pyproject.toml`, `.gitignore` | Build/run shortcuts, pinned dependencies, ignore rules (raw data, `.venv`, row-level parquet). |
+| `Makefile`, `requirements.txt`, `pyproject.toml`, `.gitignore` | Build/run shortcuts (`make pipeline-full` for the complete chain), dependency floors, ignore rules (raw data, `.venv`, row-level parquet). |
 
 ## Method in one paragraph
 

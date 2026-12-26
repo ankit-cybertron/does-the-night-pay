@@ -76,6 +76,10 @@ def build_store_night_grid(delivered: pd.DataFrame, stores: pd.DataFrame,
 
 
 def _jsonable(obj):
+    # Strict JSON: non-finite floats (NaN/Infinity from empty cube cells)
+    # become null; json.dumps(..., allow_nan=False) then proves it.
+    if isinstance(obj, float) and not np.isfinite(obj):
+        return None
     if isinstance(obj, dict):
         return {k: _jsonable(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
@@ -83,7 +87,7 @@ def _jsonable(obj):
     if isinstance(obj, (np.integer,)):
         return int(obj)
     if isinstance(obj, (np.floating,)):
-        return float(obj)
+        return float(obj) if np.isfinite(obj) else None
     if isinstance(obj, (np.bool_,)):
         return bool(obj)
     return obj
@@ -96,7 +100,7 @@ def merge_metrics(path: Path, updates: dict) -> dict:
         existing = json.loads(path.read_text())
     existing.update(_jsonable(updates))
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(existing, indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(existing, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return existing
 
 
@@ -149,19 +153,22 @@ def build_dashboard_data(delivered: pd.DataFrame, grid: pd.DataFrame,
         names=["city", "band_label", "week", "experiment_group"]).to_frame(index=False)
     cube_df = spine.merge(agg, how="left",
                           on=["city", "band_label", "week", "experiment_group"])
+    def _num(x):
+        return 0.0 if x is None or pd.isna(x) else float(x)
+
     cube = []
     for row in cube_df.itertuples(index=False):
         orders = 0 if pd.isna(row.orders) else int(row.orders)
         cube.append({
             "city": row.city, "hour_band": row.band_label, "week": int(row.week),
             "group": row.experiment_group, "orders": orders,
-            "gmv": _r2(row.gmv or 0), "net_gmv": _r2((row.gmv or 0) - (row.refund_amount or 0)),
-            "refund_amount": _r2(row.refund_amount or 0),
-            "discount": _r2(row.discount or 0),
-            "delivery_fee": _r2(row.delivery_fee or 0),
-            "net_revenue": _r2(row.net_revenue or 0),
-            "margin_before_store": _r2(row.margin_before_store or 0),
-            "margin_refund_adj_before_store": _r2(row.margin_refund_adj_before_store or 0),
+            "gmv": _r2(_num(row.gmv)), "net_gmv": _r2(_num(row.gmv) - _num(row.refund_amount)),
+            "refund_amount": _r2(_num(row.refund_amount)),
+            "discount": _r2(_num(row.discount)),
+            "delivery_fee": _r2(_num(row.delivery_fee)),
+            "net_revenue": _r2(_num(row.net_revenue)),
+            "margin_before_store": _r2(_num(row.margin_before_store)),
+            "margin_refund_adj_before_store": _r2(_num(row.margin_refund_adj_before_store)),
             "on_time_orders": 0 if pd.isna(row.on_time_orders) else int(row.on_time_orders),
             "refund_orders": 0 if pd.isna(row.refund_orders) else int(row.refund_orders),
             "promised_minutes": None if pd.isna(row.promised_minutes) else int(row.promised_minutes),
@@ -405,8 +412,32 @@ def run(data_dir: str | Path | None = None,
                   {"profile": ledger["profile"], "cleaning": cleaning_metrics})
     dashboard = build_dashboard_data(delivered, grid, ledger,
                                      result.dq_rows, defs)
-    (outputs / "dashboard_data.json").write_text(
-        json.dumps(_jsonable(dashboard), indent=1) + "\n")
+    # Merge-preserving: stage 1 must never silently degrade an enriched
+    # dashboard_data.json (bonus/decision/experiment extras added by
+    # scripts/finalise.py + scripts/export_dashboard_extras.py, steps 6-7
+    # of `make pipeline-full`) back to the bare placeholder version.
+    dash_path = outputs / "dashboard_data.json"
+    if dash_path.exists():
+        try:
+            existing = json.loads(dash_path.read_text())
+        except (ValueError, OSError):
+            existing = {}
+        for key in ("bonus", "experiment_inference", "decision"):
+            if isinstance(existing.get(key), dict) and existing[key]:
+                dashboard[key] = existing[key]
+        old_ue = existing.get("unit_economics") or {}
+        for key in ("scenarios", "break_evens"):
+            if old_ue.get(key):
+                dashboard["unit_economics"][key] = old_ue[key]
+        old_density = {r.get("city"): r for r in old_ue.get("city_margin", [])
+                       if isinstance(r, dict)}
+        for row in dashboard["unit_economics"].get("city_margin", []):
+            for k, v in (old_density.get(row.get("city")) or {}).items():
+                row.setdefault(k, v)
+        if (existing.get("meta") or {}).get("night_fee_inr") is not None:
+            dashboard["meta"]["night_fee_inr"] = existing["meta"]["night_fee_inr"]
+    dash_path.write_text(
+        json.dumps(_jsonable(dashboard), indent=1, allow_nan=False) + "\n")
 
     summary = {
         "data_dir": str(resolved),

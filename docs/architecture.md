@@ -1,4 +1,4 @@
-# Architecture — does-the-night-pay (Zippto Night Owl)
+# <img src="../assets/owl.svg" alt="Night owl" width="56" align="absmiddle" /> Architecture — does-the-night-pay (Zippto Night Owl)
 
 Are midnight-to-4 AM grocery orders making or losing money? This document
 explains how the repo is put together, where each definition lives, and why
@@ -6,6 +6,11 @@ the dashboard shows margin the way it does. It is the map Ankit walks
 through from: every number in the report, answer table and dashboard should
 be traceable back through the layers below to `definitions.yaml` and the
 raw files.
+
+**The design in one line:** definitions live once, values live once, and
+every answer is computed twice by independent implementations. If you only
+read two sections, read "The one-paragraph version" and "Margin semantics"
+(the part most likely to be probed).
 
 Frozen definitions are in [`definitions.yaml`](../definitions.yaml) and are
 loaded by [`zippto/config.py`](../zippto/config.py). This document describes
