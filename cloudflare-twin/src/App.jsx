@@ -1,3 +1,4 @@
+import Owl from './Owl.jsx';
 import { useEffect, useMemo, useState } from 'react';
 
 const ALL = 'All';
@@ -58,7 +59,7 @@ export default function App() {
       repeatNote: rep ? `${num(rep.repeat_customers)} of ${num(rep.customers)} customers, 2+ orders in slice${isQ8 ? ' — this is Q8 exactly' : ''}` : 'within-slice repeat (see Data quality)' };
   }, [data, city, band, week, group]);
 
-  if (err) return <main className="wrap"><h1>Does the night pay?</h1><p role="alert">Could not load dashboard aggregates ({err}).</p></main>;
+  if (err) return <main className="wrap"><div className="hero-title"><Owl size={72} /><h1>Does the night pay?</h1></div><p role="alert">Could not load dashboard aggregates ({err}).</p></main>;
   if (!data || !slice) return <main className="wrap" aria-busy="true"><div className="skeleton" /><p>Loading aggregates…</p></main>;
 
   const h = data.headline, ops = data.operations, dims = data.dimensions;
@@ -86,7 +87,7 @@ export default function App() {
   return (<>
     <header className="hero"><div className="wrap">
       <p className="kicker">Zippto Night Owl · midnight–4 AM</p>
-      <h1>Does the night pay?</h1>
+      <div className="hero-title"><Owl size={72} /><h1>Does the night pay?</h1></div>
       <p className="subtitle">Night orders earn before store cost and lose after it: the fixed ₹2,300 per store-night is spread over too few orders. Every figure below is filterable and traceable to aggregates.</p>
       <div className="hero-cards">
         <Kpi label="Night margin before store cost" value={inr(h.margin_before_store_per_night_order)} note="per night order, since launch" tone="pos" />

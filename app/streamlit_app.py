@@ -112,6 +112,16 @@ def fmt_pct(x, decimals=1):
     return "—" if x is None or pd.isna(x) else f"{x:.{decimals}f}%"
 
 
+
+def owl_title():
+    import base64
+    from pathlib import Path
+    owl = Path(__file__).resolve().parent.parent / "assets" / "owl.svg"
+    img = ""
+    if owl.exists():
+        img = '<img alt="Night owl" width="52" style="vertical-align:middle;margin-right:10px" src="data:image/svg+xml;base64,' + base64.b64encode(owl.read_bytes()).decode() + '"/>'
+    st.markdown(f"<h1>{img}Does the night pay?</h1>", unsafe_allow_html=True)
+
 def plotly_layout(fig, title, ytitle=None, height=360):
     fig.update_layout(title=dict(text=title, font=dict(color=INK, size=15)),
                       height=height, margin=dict(l=10, r=10, t=48, b=10),
@@ -142,7 +152,7 @@ def kpi_cards(cards):
 # ------------------------------------------------------------------- filters
 data, source = load_data()
 if data is None:
-    st.title("Does the night pay?")
+    owl_title()
     st.warning("No dashboard aggregates found yet. Run the pipeline to produce "
                "`outputs/dashboard_data.json` (contract in `frontend/README.md`), "
                "then reload. No numbers are shown rather than invented ones.")

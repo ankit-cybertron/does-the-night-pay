@@ -1,4 +1,4 @@
-# does-the-night-pay
+# <img src="assets/owl.svg" alt="Night owl" width="44" align="absmiddle" /> does-the-night-pay
 
 Are midnight-to-4 AM grocery orders making or losing money? Unit economics, a free-delivery experiment readout, and a live dashboard on 340k messy orders.
 
