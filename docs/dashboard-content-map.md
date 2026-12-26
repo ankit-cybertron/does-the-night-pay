@@ -1,7 +1,7 @@
 # Dashboard content map — does-the-night-pay
 
 Merged from four lenses (analyst, problem-solver, strategist, dashboard-user),
-27 Dec 2026. Local only; nothing pushed/deployed. Both twins (Streamlit scored
+27 Dec 2026. Streamlit live at https://does-the-night-pay.streamlit.app/ in clean white theme; Cloudflare/Lovable twins night theme (theme-only parity difference, same numbers/components). Both twins (Streamlit scored
 M5, Cloudflare React) implement this map with identical numbers, recomputed at
 runtime from `dashboard_data.json` aggregates.
 

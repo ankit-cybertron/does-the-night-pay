@@ -40,12 +40,12 @@ Public pages conflicted on the deadline (rules page: 26 Dec 11:59 PM IST; main/r
 
 ## 3. Deploy gate (dashboard + report link)
 
-- [ ] Streamlit dashboard deployed from the frozen deploy branch (Streamlit deploys a branch, not a tag — freeze both).
+- [x] Streamlit dashboard deployed and live: https://does-the-night-pay.streamlit.app/ (deploys from branch main; freeze before submission).
 - [ ] Live link opened logged-out and on mobile: loads, default view reconciles to the answer table exactly.
 - [ ] Every filter class exercised live (city, hour band, week, experiment group, drill-down city → store → store-night, empty slice); no slice shows a number with silently changed meaning; filtered repeat labelled within-slice.
 - [ ] Wake/sleep behaviour understood: if the app sleeps after inactivity, the dashboard carries a wake note; sleeping is not dead, and the wake path is tested.
 - [ ] Report link public and opens logged-out; PDF renders correctly (₹ glyphs, tables, page count, memo page intact).
-- [ ] README live-link placeholders replaced with the real URLs in the same commit that is pushed; links clicked from the GitHub README itself, not from a draft.
+- [x] README live links replaced with real URLs (Streamlit/Cloudflare/Lovable/report/memo/repo); re-click from GitHub README after push.
 - [ ] Supplementary frontend (if any) is labelled supplementary; the submitted dashboard link is the Streamlit one. Do not publish a supplementary build as the scored link.
 - [ ] **Ankit approves deploy of the exact version.** Record the submitted URLs + commit SHA + timestamp in the decision log.
 

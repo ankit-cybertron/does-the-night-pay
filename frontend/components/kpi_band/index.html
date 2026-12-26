@@ -7,21 +7,22 @@
      no external requests. Progressive enhancement only — every number
      shown here is also rendered natively by app/streamlit_app.py. */
   *{box-sizing:border-box} body{margin:0;padding-top:4px;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:transparent}
-  .hero{background:radial-gradient(560px 300px at 88% -60px,rgba(232,163,61,.32),transparent 65%),linear-gradient(165deg,#08111F 0%,#0E1E38 58%,#1D3557 100%);color:#F8FAFC;
+  .hero{background:radial-gradient(560px 300px at 88% -60px,rgba(232,163,61,.22),transparent 65%),linear-gradient(165deg,#FFFFFF 0%,#FFFBEB 58%,#FFFFFF 100%);color:#14213D;border:1px solid #E7DFC8;
         border-radius:18px;padding:26px 26px 22px;margin:2px;position:relative;overflow:hidden}
   .hero:before{content:"";position:absolute;right:-40px;top:-60px;width:190px;height:190px;border-radius:50%;
         background:radial-gradient(circle,#E8A33D33 0%,transparent 68%)}
   .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#E8A33D;font-weight:700}
   h1{margin:4px 0 2px;font-family:"Fraunces Variable",Georgia,serif;font-size:clamp(30px,4.6vw,52px);line-height:1.05;font-weight:580;letter-spacing:-.015em}
-  .sub{color:#CBD5E1;font-size:13.5px;max-width:72ch}
+  .sub{color:#475569;font-size:13.5px;max-width:72ch}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px;position:relative}
-  .card{background:rgba(13,28,51,.72);border:1px solid rgba(185,200,220,.28);border-radius:14px;padding:15px 17px;transition:transform .18s ease,border-color .18s ease}.card:hover{transform:translateY(-2px);border-color:rgba(232,163,61,.55)}
-  .label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#AFC3DA;font-weight:600}
+  .card{background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(20,33,61,.06);animation:rise .5s ease both;border-radius:14px;padding:15px 17px;transition:transform .18s ease,border-color .18s ease}.card:hover{transform:translateY(-2px);border-color:rgba(232,163,61,.55)}
+  .label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#64748B;font-weight:600}
   .value{font-family:"Fraunces Variable",Georgia,serif;font-size:clamp(22px,2.6vw,30px);font-weight:620;white-space:nowrap;margin-top:2px;font-variant-numeric:tabular-nums}
-  .note{font-size:12px;color:#CBD5E1;margin-top:2px}
-  .neg{color:#FF9D8A}.pos{color:#5BD6A2}
+  .note{font-size:12px;color:#64748B;margin-top:2px}
+  .neg{color:#B42318}.pos{color:#157347}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
   @media (max-width:560px){.hero{padding:16px}.cards{grid-template-columns:1fr 1fr}}
+@keyframes rise{from{transform:translateY(10px);opacity:.4}to{transform:none;opacity:1}}.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="hero" role="region" aria-label="Headline night economics">
     <div style="display:flex;align-items:center;gap:18px;position:relative"><img id="owl" alt="Night owl" width="84" height="84" style="flex:0 0 auto"><h1 id="title">Does the night pay?</h1></div>

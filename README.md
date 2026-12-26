@@ -2,11 +2,26 @@
 
 Are midnight-to-4 AM grocery orders making or losing money? Unit economics, a free-delivery experiment readout, and a live dashboard on 340k messy orders.
 
+## Live links
+
+| What | Link |
+|---|---|
+| **Scored M5 dashboard — Streamlit (live)** | https://does-the-night-pay.streamlit.app/ |
+| Cloudflare React twin (live, supplementary, Git-linked) | https://does-the-night-pay.pages.dev |
+| Lovable React twin (live, supplementary; owl parity pending) | https://does-the-night-pay.lovable.app |
+| Report PDF | https://does-the-night-pay.pages.dev/report.pdf |
+| CFO memo PDF (1 page) | https://does-the-night-pay.pages.dev/cfo_memo.pdf |
+| GitHub repo | https://github.com/ankit-cybertron/does-the-night-pay |
+| Report (markdown) | [report/report.md](report/report.md) |
+| CFO memo (markdown) | [report/cfo_memo.md](report/cfo_memo.md) |
+
+The Streamlit link is the scored M5 dashboard. Cloudflare and Lovable are supplementary twins with the same numbers/components; theme differs (Streamlit clean white, twins night theme) — numbers and filters are the same.
+
 I cleaned about 340k messy grocery orders through a reconciled waterfall (duplicates, UTC/IST timestamps, city spellings, test orders and linked refunds) and answered the 12 questions in SQL, each recomputed independently in pandas.
 I built contribution margin by city and hour band on a store-night grid, and read the free-delivery experiment per assigned user with randomisation checks, confidence intervals and weekly novelty decay.
-I built a Streamlit dashboard (deploy pending; live Cloudflare and Lovable twins are linked below), a one-page CFO memo that separates the night programme decision from the fee-waiver decision, and an AI-use log including a place where AI was wrong for me to reproduce and own.
+I built a live Streamlit dashboard (https://does-the-night-pay.streamlit.app/; Cloudflare and Lovable twins are linked below), a one-page CFO memo that separates the night programme decision from the fee-waiver decision, and an AI-use log including a place where AI was wrong for me to reproduce and own.
 
-> **DRAFT — Ankit to approve the final wording before submission.** The three lines above are byte-identical to `docs/three_line_summary.txt`. They deliberately do not claim a shipped/live Streamlit dashboard (deploy pending) or a reproduced AI-wrong example (M7 markers still open); update all copies together once those are true.
+> **DRAFT — Ankit to approve the final wording before submission.** The three lines above are byte-identical to `docs/three_line_summary.txt`. The Streamlit dashboard is now live (link below); they still do not claim a reproduced AI-wrong example (M7 markers still open), so update all copies together once that is true.
 
 ## The 30-second verdict
 
@@ -106,9 +121,9 @@ Do not stop after step 1 and call it a re-run: `scripts/run_pipeline.py` alone (
 
 The dashboard reads only committed aggregates (`outputs/dashboard_data.json` / `outputs/metrics.json`), so it runs from a clean clone without the raw dataset. Filters: city, hour band, week, experiment group (single-select-or-all, so repeat-rate and store-cost semantics stay exact), with drill-down city → store → store-night aggregates. If the hosted copy has gone to sleep after inactivity, use its wake button; the data does not change while it sleeps.
 
-- **Scored Streamlit dashboard: deploy pending** — no live Streamlit link is claimed yet. Run locally: `.venv/bin/streamlit run app/streamlit_app.py`.
+- **Scored Streamlit dashboard (live, M5):** https://does-the-night-pay.streamlit.app/ — clean white theme. Run locally: `.venv/bin/streamlit run app/streamlit_app.py`.
 - **Cloudflare Pages twin (live, supplementary, Git-linked):** https://does-the-night-pay.pages.dev
-- **Lovable React twin (live, supplementary):** https://does-the-night-pay.lovable.app — note this twin is a reduced slice (some GMV/weekly/distribution aggregates unavailable); prefer the Cloudflare twin or the local Streamlit app for full filters.
+- **Lovable React twin (live, supplementary):** https://does-the-night-pay.lovable.app — note this twin is a reduced slice (some GMV/weekly/distribution aggregates unavailable); prefer the live Streamlit dashboard or Cloudflare twin for full filters.
 - **Report:** [report/report.md](report/report.md) · **CFO memo:** [report/cfo_memo.md](report/cfo_memo.md)
 
 Note on binaries: snapshot pushes are UTF-8 only, so PDFs, fonts and PNGs ship as base64 text (`cloudflare-twin/public/*.pdf.b64`, `app/fonts/*.woff2.b64`, `assets/*.png.b64`) and decode at build/run time (Cloudflare build runs `scripts/decode-pdfs.mjs`; Streamlit reads the font `.b64` files directly). Markdown sources are canonical; PDFs regenerate with `scripts/build_report_pdf.py`.

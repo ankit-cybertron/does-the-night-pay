@@ -74,7 +74,7 @@ def _font_css():
             b64 = base64.b64encode(f.read_bytes()).decode()
         else:
             continue
-            out.append(f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,{b64}) "
+        out.append(f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,{b64}) "
                        f"format('woff2');font-weight:{weight};font-display:swap}}")
     return "".join(out)
 
@@ -86,18 +86,18 @@ st.markdown("<style>" + _font_css() + """
   :root{--ink:#14213D;--navy:#1D3557;--deep:#08111F;--amber:#E8A33D;--teal:#0E7C7B;
         --red:#B42318;--green:#157347;--muted:#52637A;--grid:#D9E1EC}
   html,body,[class*="css"]{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
-  .stApp{background:#EDF1F6}
+  .stApp{background:#FFFFFF}
   .block-container{padding-top:1.4rem;max-width:1240px}
   h1,h2,h3{font-family:"Fraunces Variable",Georgia,serif;color:var(--ink);
            letter-spacing:-.01em;font-weight:580}
   h2{font-size:1.55rem;margin-top:1.6rem}
-  [data-testid="stSidebar"]{background:var(--deep)}
-  [data-testid="stSidebar"] label,[data-testid="stSidebar"] p,[data-testid="stSidebar"] h3{color:#E2E8F0 !important}
+  [data-testid="stSidebar"]{background:#FFFFFF;border-right:1px solid var(--grid)}
+  [data-testid="stSidebar"] label,[data-testid="stSidebar"] p,[data-testid="stSidebar"] h3{color:var(--ink) !important}
   [data-testid="stSidebar"] input{color:var(--ink) !important}
   [data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"]>div{
-      background:#12233F;border-color:#2B4566;color:#F8FAFC;border-radius:10px;min-height:46px}
+      background:#FFFFFF;border-color:#CBD5E1;color:var(--ink);border-radius:10px;min-height:46px}
   .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:.5rem 0 1.1rem}
-  .kpi{background:#FBFCFE;border:1px solid var(--grid);border-radius:14px;padding:15px 17px;
+  .kpi{background:#FFFFFF;box-shadow:0 1px 3px rgba(20,33,61,.06);border:1px solid var(--grid);border-radius:14px;padding:15px 17px;
        transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
        animation:rise .45s ease both}
   .kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(8,17,31,.13);border-color:#B9C8DC}
@@ -105,15 +105,15 @@ st.markdown("<style>" + _font_css() + """
   .kpi .l{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;
           text-transform:uppercase;color:var(--muted);font-weight:600}
   .kpi .v{font-family:"Fraunces Variable",Georgia,serif;font-size:clamp(20px,1.9vw,27px);font-weight:620;
-          color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+          color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
   .kpi .n{font-size:12.5px;color:var(--muted);line-height:1.45}
   .kpi.neg .v{color:var(--red)} .kpi.pos .v{color:var(--green)}
   .kpi.undef .v{color:#52637A;font-size:19px;padding-top:6px}
-  .verdict{background:#0E1E38;border-radius:14px;padding:18px 21px;color:#EAF0F8;
+  .verdict{background:#FFFBEB;border:1px solid #F5D48B;border-left:6px solid var(--amber);border-radius:14px;padding:18px 21px;color:var(--ink);animation:rise .5s ease both;
            line-height:1.65;font-size:1.02rem}
-  .verdict b{color:#FFC978;font-family:"Fraunces Variable",Georgia,serif}
+  .verdict b{color:#92400E;font-family:"Fraunces Variable",Georgia,serif}
   .decision-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.4rem 0 1rem}
-  .decision-strip>div{background:#FFF4DE;border:1px solid #EBCB8B;border-radius:14px;
+  .decision-strip>div{background:#FFFFFF;box-shadow:0 1px 3px rgba(20,33,61,.06);animation:rise .55s ease both;border:1px solid #EBCB8B;border-radius:14px;
                       padding:15px 18px;line-height:1.6;color:#4A3A12}
   .decision-strip b{font-family:"Fraunces Variable",Georgia,serif}
   .heat{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:.6rem 0}
@@ -140,6 +140,32 @@ st.markdown("<style>" + _font_css() + """
                   font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600}
   .foot{color:var(--muted);font-size:12.5px;border-top:1px solid var(--grid);padding-top:10px;margin-top:20px}
   [data-testid="stTabs"] button{font-weight:600;min-height:44px}
+
+  .kpi-row .kpi:nth-child(2){animation-delay:.05s}.kpi-row .kpi:nth-child(3){animation-delay:.1s}
+  .kpi-row .kpi:nth-child(4){animation-delay:.15s}.kpi-row .kpi:nth-child(5){animation-delay:.2s}
+  .kpi-row .kpi:nth-child(6){animation-delay:.25s}.kpi-row .kpi:nth-child(7){animation-delay:.3s}
+  .kpi{position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;
+    background:linear-gradient(90deg,var(--amber),var(--teal));transform:scaleX(0);
+    transform-origin:left;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+  .kpi:hover::before{transform:scaleX(1)}
+  .kpi:hover{transform:translateY(-3px)}
+  h1{animation:rise .5s ease both} h2,h3{animation:rise .45s ease both}
+  [data-testid="stTabs"] button{transition:color .2s ease,background .2s ease;border-radius:10px 10px 0 0}
+  [data-testid="stTabs"] button:hover{background:#FFFBEB;color:#92400E}
+  [data-testid="stTabs"] button[aria-selected="true"]{color:#92400E;background:#FFFBEB}
+  [data-testid="stPlotlyChart"]{background:#fff;border:1px solid var(--grid);border-radius:14px;
+    padding:6px;animation:rise .5s ease both;transition:box-shadow .25s ease}
+  [data-testid="stPlotlyChart"]:hover{box-shadow:0 10px 30px rgba(20,33,61,.08)}
+  .heat-cell{animation:rise .5s ease both}
+  .heat-cell:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(20,33,61,.10)}
+  .decision-strip>div:nth-child(2){animation-delay:.08s}
+  .decision-strip>div{transition:transform .2s ease,box-shadow .2s ease}
+  .decision-strip>div:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.09)}
+  [data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"]>div{transition:border-color .2s ease,box-shadow .2s ease}
+  [data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"]>div:hover{border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,163,61,.18)}
+  ::selection{background:#FDE68A}
+
   @media (max-width:760px){.decision-strip{grid-template-columns:1fr}.heat{grid-template-columns:repeat(3,1fr)}}
   @media (max-width:640px){.kpi-row{grid-template-columns:1fr 1fr}.kpi .v{font-size:22px}.heat{grid-template-columns:repeat(2,1fr)}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
@@ -187,7 +213,7 @@ def plotly_layout(fig, title, ytitle=None, height=360):
     fig.update_layout(title=dict(text=title, font=dict(color=INK, size=17, family="Fraunces Variable, Georgia, serif")),
                       height=height, margin=dict(l=10, r=10, t=48, b=10),
                       paper_bgcolor="white", plot_bgcolor="white",
-                      font=dict(color="#334155", family="IBM Plex Sans, system-ui, sans-serif"), legend=dict(orientation="h", y=1.08))
+                      font=dict(color="#334155", family="IBM Plex Sans, system-ui, sans-serif"), legend=dict(orientation="h", y=1.08), transition=dict(duration=500, easing="cubic-in-out"), hovermode="x unified")
     fig.update_xaxes(gridcolor="#EEF2F7")
     fig.update_yaxes(gridcolor="#EEF2F7", title=ytitle, zerolinecolor="#94A3B8")
     return fig
@@ -195,7 +221,7 @@ def plotly_layout(fig, title, ytitle=None, height=360):
 
 def chart_with_table(fig, table, alt_text, key):
     """Every visual ships with alt text + its data table (accessibility)."""
-    st.plotly_chart(fig, width="stretch", key=key)
+    st.plotly_chart(fig, width="stretch", key=key, config={"displaylogo": False, "responsive": True})
     st.caption(f"Chart description: {alt_text}")
     with st.expander("Data table for this chart"):
         st.dataframe(table, width="stretch", hide_index=True)
@@ -203,8 +229,8 @@ def chart_with_table(fig, table, alt_text, key):
 
 def kpi_cards(cards):
     html = ['<div class="kpi-row">']
-    for label, value, note, tone in cards:
-        html.append(f'<div class="kpi {tone}"><div class="l">{label}</div>'
+    for i, (label, value, note, tone) in enumerate(cards):
+        html.append(f'<div class="kpi {tone}" style="animation-delay:{i*0.05:.2f}s"><div class="l">{label}</div>'
                     f'<div class="v">{value}</div><div class="n">{note}</div></div>')
     html.append("</div>")
     st.markdown("".join(html), unsafe_allow_html=True)

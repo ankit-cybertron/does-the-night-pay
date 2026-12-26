@@ -132,7 +132,7 @@ looks worst (Q7).
 
 ## Dashboard semantics (M5)
 
-**Streamlit is the scored M5 dashboard** — the submitted live link.
+**Streamlit is the scored M5 dashboard** — live at https://does-the-night-pay.streamlit.app/ (clean white theme; Cloudflare/Lovable twins keep the night theme — theme-only difference, same numbers/components).
 **Lovable is supplementary only**: a spec/prototype surface for layout
 exploration, fed by the same aggregate data contract
 (`outputs/dashboard_data.json`), never published as the submission, never
