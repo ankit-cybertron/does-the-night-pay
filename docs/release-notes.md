@@ -24,7 +24,6 @@ the blanket free-delivery waiver and restore ₹25, do not exit a city.
 
 - **Scored M5 dashboard — Streamlit (live, clean white theme):** https://does-the-night-pay.streamlit.app/
 - Cloudflare React twin (live, supplementary, Git-linked, night theme): https://does-the-night-pay.pages.dev
-- Lovable React twin (live, supplementary; owl parity pending): https://does-the-night-pay.lovable.app
 - Report PDF: https://does-the-night-pay.pages.dev/report.pdf
 - CFO memo PDF (1 page): https://does-the-night-pay.pages.dev/cfo_memo.pdf
 - GitHub repo: https://github.com/ankit-cybertron/does-the-night-pay

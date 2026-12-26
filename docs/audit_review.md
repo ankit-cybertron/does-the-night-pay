@@ -76,7 +76,7 @@ breach · fabricated AI log. Each maps to a gate below; none is mitigated by spe
 - [ ] Q12 lift from unrounded means (+14.85% prelim., not +15.38%).
 
 ### 2.5 Dashboard / M5, memo / M6, bonuses
-- [ ] Streamlit is the scored M5 link; Lovable supplementary only, never presented
+- [ ] Streamlit is the scored M5 link; Cloudflare twin supplementary only, never presented
       as M5, not published by audit/coordinator without Ankit's go-ahead.
 - [ ] Filter algebra single-select-or-all; exhaustive parity over all combinations +
       empty slices; default view = answer table; two margin KPIs with unavailable-
@@ -172,7 +172,7 @@ scenario/forecast claims carry assumptions in the same paragraph.
       from repo and history; aggregates only (`metrics.json`, tables, charts,
       `dashboard_data.json` no PII). Verify with `git ls-files` + history scan at
       integration, not just `.gitignore` presence.
-- [ ] **Lovable not M5:** Streamlit is the scored dashboard link; Lovable is
+- [ ] **Twin not M5:** Streamlit is the scored dashboard link; the Cloudflare twin is
       supplementary spec/prototype only, not published, not linked as M5, not claimed
       equivalent. Allowed dashboard tools only (Power BI/Looker/Metabase/Tableau
       Public/Streamlit per brief).
@@ -213,7 +213,7 @@ When `outputs/metrics.json` etc. exist, coordinator (or a fresh audit pass) must
    windowed; halo/closing/consolidation not overclaimed.
 6. **BLOCKING — Fair play:** M7 disclosure + own reproduced AI-wrong example; repo
    created-after-unlock with honest history; raw data absent from repo+history;
-   Streamlit as M5, Lovable unpublished/supplementary.
+   Streamlit as M5, Cloudflare twin supplementary.
 7. **BLOCKING — Link gates:** logged-out/mobile/idle-wake pass; stewardship to 31 Jan.
 8. **Should-fix — Promo/NIGHT15 economics** explicit (first-pass gap); per-capita
    city view in memo evidence; tornado sensitivities in M2.

@@ -222,7 +222,7 @@ Full week-by-week table and chart: `outputs/tables/` / `outputs/charts/`. Calend
 
 **Decision page first, analytics underneath; every number drillable to its slice.**
 
-Scored dashboard (M5, live): Streamlit app (`app/streamlit_app.py`) at https://does-the-night-pay.streamlit.app/ — clean white theme, running from committed aggregates (`outputs/dashboard_data.json`, no PII, no row-level data). Report PDF: https://does-the-night-pay.pages.dev/report.pdf · CFO memo PDF: https://does-the-night-pay.pages.dev/cfo_memo.pdf · Repo: https://github.com/ankit-cybertron/does-the-night-pay. Supplementary live twins (not the scored tool): Cloudflare Pages https://does-the-night-pay.pages.dev and Lovable https://does-the-night-pay.lovable.app; links and roles are listed in the README.
+Scored dashboard (M5, live): Streamlit app (`app/streamlit_app.py`) at https://does-the-night-pay.streamlit.app/ — clean white theme, running from committed aggregates (`outputs/dashboard_data.json`, no PII, no row-level data). Report PDF: https://does-the-night-pay.pages.dev/report.pdf · CFO memo PDF: https://does-the-night-pay.pages.dev/cfo_memo.pdf · Repo: https://github.com/ankit-cybertron/does-the-night-pay. Supplementary live twin (not the scored tool): Cloudflare Pages https://does-the-night-pay.pages.dev; links and roles are listed in the README.
 
 - **KPIs:** orders, GMV, AOV, margin/order, repeat rate, on-time % — definitions identical to §2; default view reconciles to the answer table (§4) exactly.
 - **Filters:** city, hour band, week, experiment group — single-select-or-all, URL-encoded. Single-select is deliberate: multi-select breaks exact repeat-rate and store-cost semantics. Comparison is served by drill tables.

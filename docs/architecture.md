@@ -132,12 +132,12 @@ looks worst (Q7).
 
 ## Dashboard semantics (M5)
 
-**Streamlit is the scored M5 dashboard** — live at https://does-the-night-pay.streamlit.app/ (clean white theme; Cloudflare/Lovable twins keep the night theme — theme-only difference, same numbers/components).
-**Lovable is supplementary only**: a spec/prototype surface for layout
+**Streamlit is the scored M5 dashboard** — live at https://does-the-night-pay.streamlit.app/ (clean white theme; Cloudflare twin keeps the night theme — theme-only difference, same numbers/components).
+**Cloudflare twin is supplementary only**: a React surface for layout
 exploration, fed by the same aggregate data contract
 (`outputs/dashboard_data.json`), never published as the submission, never
 claimed equivalent to the Streamlit app. If the two ever disagree, Streamlit
-is right by definition and the Lovable surface is stale. Keeping one scored
+is right by definition and the twin surface is stale. Keeping one scored
 surface is what makes the parity testing below feasible.
 
 **Filter algebra: single-select-or-all.** City, hour band, week and
@@ -193,7 +193,7 @@ sql/q01.sql … q12.sql       Testing — hand-written DuckDB SQL, one per quest
 sql/README.md               Testing — SQL table contract
 tests/                      Testing
 app/streamlit_app.py        Frontend — scored M5 dashboard
-frontend/                   Frontend — Lovable spec + data contract (supplementary)
+frontend/                   Frontend — React twin spec + data contract (supplementary)
 report/                     Researcher — report draft / PDF build inputs
 docs/
   BUILD_INTERFACE.md        Coordinator — frozen interface, schemas, ownership
@@ -206,7 +206,7 @@ outputs/
   metrics.json              committed — headline values, single source
   answer_table.csv/.md      committed — Q1–Q12 answers with queries
   tables/*.csv, charts/*.png  committed aggregates
-  dashboard_data.json       committed aggregates for Streamlit/Lovable, no PII
+  dashboard_data.json       committed aggregates for Streamlit/Cloudflare twin, no PII
   cleaned_orders.parquet    gitignored — row-level, never committed
   refunds.parquet           gitignored — row-level, never committed
 ```
@@ -245,7 +245,7 @@ open it until 31 Jan. Plan, in order of preference:
 - Incident playbook: if the link is down, check the deploy branch (Streamlit
   deploys a branch, not a tag — the deploy branch is frozen at submission,
   alongside the `v1.0-submitted` tag), redeploy the frozen branch, and only
-  then consider pointing the submission at a fallback. Lovable is not that
+  then consider pointing the submission at a fallback. The twin is not that
   fallback unless it has been verified equivalent, which is not claimed.
 
 ## Decisions
@@ -254,7 +254,7 @@ open it until 31 Jan. Plan, in order of preference:
 |---|---|---|---|
 | Definitions | One `definitions.yaml`, loaded via `zippto/config.py` | Constants per module; metrics compiler generating SQL | Drift is the main correctness risk; generated SQL destroys independent-implementation evidence |
 | Values | One `outputs/metrics.json` registry | Numbers typed into report/dashboard | Report, answer table and dashboard must move together or not at all |
-| Dashboard | Streamlit primary and scored (M5); Lovable supplementary, unpublished, never claimed equivalent | Power BI / Metabase / Tableau primary; two scored surfaces | Exact metric logic defensible in code; one surface keeps 945-state parity testing feasible |
+| Dashboard | Streamlit primary and scored (M5); Cloudflare twin supplementary, never claimed equivalent | Power BI / Metabase / Tableau primary; two scored surfaces | Exact metric logic defensible in code; one surface keeps 945-state parity testing feasible |
 | SQL | DuckDB, hand-written portable SQL; SQLite parity as portability check | SQLite only; generated SQL | Timezone/decimal correctness; correctness comes from independent pandas recomputation |
 | Cleaning | pandas package, fixed-order waterfall, rule ledgers | Notebook-only; Polars | Defence fluency; nothing silently dropped |
 | Filters | Single-select-or-all (945 states) | Multi-select (~172k states) | Exact repeat-rate and store-cost semantics; testable state space |
