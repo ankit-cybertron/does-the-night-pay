@@ -1,0 +1,368 @@
+# definitions.yaml -- the single source of truth for every frozen definition.
+#
+# Why this file exists
+# --------------------
+# The same numbers (night window, launch date, hour bands, costs, city
+# spellings) are needed by the cleaning pipeline, the margin code, the
+# hand-written SQL, the pandas cross-check and the dashboard. If each of
+# those hard-codes its own copy, they will drift and two parts of the
+# project will silently answer different questions.
+#
+# Rule: a definition lives here, once. Code reads it through
+# zippto/config.py; SQL constants are machine-checked against it.
+# Changing a definition means editing this file and re-running the
+# pipeline -- never editing a constant in one module.
+#
+# Frozen at v4 (27 Dec 2026). Values marked "expected" are preliminary
+# reconciliation targets from profiling the raw file: the pipeline must
+# COMPUTE them and check against them, never copy them into an answer.
+
+version: 4
+project: "Zippto Night Owl"
+question: "Are midnight-to-4 AM grocery orders making or losing money?"
+
+# ---------------------------------------------------------------------------
+# Time: night window, launch, calendar
+# ---------------------------------------------------------------------------
+time:
+  timezone: "Asia/Kolkata"          # IST, UTC+05:30, no daylight saving
+  utc_offset: "+05:30"
+  # Night is a half-open interval [00:00, 04:00) IST: an order at exactly
+  # 04:00:00 is a day order, an order at exactly 00:00:00 is a night order.
+  # Half-open intervals tile the day with no gaps and no double-counting.
+  night:
+    start_hour_inclusive: 0
+    end_hour_exclusive: 4
+    label: "00:00-04:00 IST"
+  # Everything else (04:00-24:00 IST) is "day" for the 12 questions.
+  # Day comparisons are also since launch (settled fork): comparing night
+  # since launch against day over all 16 weeks would mix in the pre-launch
+  # regime, when night delivery did not exist.
+  since_launch: "2026-09-28T00:00:00+05:30"
+  launch_date: "2026-09-28"
+  # Data window: 16 calendar weeks, Mon 3 Aug 2026 to Sun 22 Nov 2026.
+  # Launch (Mon 28 Sep) is exactly the start of week 9, so launch-anchored
+  # weeks and calendar weeks coincide -- proved from the dates, not assumed.
+  data_start_date: "2026-08-03"     # Monday, start of week 1
+  data_end_date_inclusive: "2026-11-22"
+  n_weeks: 16
+  launch_week_index: 9              # weeks 9..16 are since launch
+  week_index_base: 1                # week_index = 1..16 from data_start_date
+  # Raw timestamps mix IST (source_system=app) and UTC (legacy_pos, "Z"
+  # suffix). Parse each row in its source timezone, convert to an IST-aware
+  # instant, and only then apply the night window. Boundary canaries:
+  # 18:30Z = 00:00 IST (night starts), 22:30Z = 04:00 IST (night ends).
+  timestamp_sources:
+    app: "Asia/Kolkata"
+    legacy_pos: "UTC"
+
+# ---------------------------------------------------------------------------
+# Hour bands (frozen): one partition of the 24 hours, used everywhere --
+# M2 unit economics, the M5 hour-band filter, SQL and pandas.
+# No band straddles the night window [00,04) or a rider-cost step
+# (58 / 42 / 34 / 42), so a band never mixes two cost regimes.
+# "Early" [04,06) has no delivered orders since launch (night service ends
+# at 04:00, day service starts at 06:00); it is kept and labelled empty
+# rather than dropped, so the partition still covers 24 hours.
+# ---------------------------------------------------------------------------
+hour_bands:
+  - {name: "Night",     start_hour_inclusive: 0,  end_hour_exclusive: 4}
+  - {name: "Early",     start_hour_inclusive: 4,  end_hour_exclusive: 6}
+  - {name: "Morning",   start_hour_inclusive: 6,  end_hour_exclusive: 12}
+  - {name: "Afternoon", start_hour_inclusive: 12, end_hour_exclusive: 17}
+  - {name: "Evening",   start_hour_inclusive: 17, end_hour_exclusive: 22}
+  - {name: "Late",      start_hour_inclusive: 22, end_hour_exclusive: 24}
+
+# ---------------------------------------------------------------------------
+# Cities: 13 raw spellings -> 4 canonical cities.
+# Keys below are the exact raw values seen in orders.csv, including the
+# trailing spaces in "bengaluru " and "hyderabad " (quoted so YAML keeps
+# them). config.canonical_city() additionally normalises case/whitespace
+# before lookup, and raises on anything unmapped -- an unknown spelling
+# must fail loud, never silently become a fifth city.
+# The map is validated against the stores dimension (store city must equal
+# mapped order city).
+# ---------------------------------------------------------------------------
+cities:
+  canonical: ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
+  aliases:
+    "Bengaluru": "Bengaluru"
+    "bengaluru ": "Bengaluru"
+    "Bangalore": "Bengaluru"
+    "BLR": "Bengaluru"
+    "Mumbai": "Mumbai"
+    "mumbai": "Mumbai"
+    "Bombay": "Mumbai"
+    "Gurugram": "Gurugram"
+    "gurugram": "Gurugram"
+    "Gurgaon": "Gurugram"
+    "Hyderabad": "Hyderabad"
+    "hyderabad ": "Hyderabad"
+    "Hyd": "Hyderabad"
+
+# ---------------------------------------------------------------------------
+# Costs (from cost_sheet.json and cost_rider_by_hour.csv in the dataset).
+# These are transcribed here so code has one place to read them; a test
+# should check them against the raw cost files so transcription cannot drift.
+# ---------------------------------------------------------------------------
+costs:
+  currency: "INR"
+  # Net revenue = 22% of (GMV - discount) + delivery fee actually collected.
+  # "Actually collected" matters: for the free-delivery group the fee is 0,
+  # so adding a list fee back would double-count the waiver as revenue.
+  gross_margin_rate_on_goods: 0.22
+  net_revenue_formula: "0.22 * (gmv - discount) + delivery_fee"
+  packaging_cost_per_order_inr: 7
+  # Charged per night-enabled store per night since launch, whether or not
+  # that store took any orders that night (see store_night_grid below).
+  # Day store cost is 0 as specified in the cost sheet; stated, not hidden.
+  night_store_cost_per_store_per_night_inr: 2300
+  day_store_cost_per_order_inr: 0
+  # Rider cost per order by placed hour (IST hour of the order, after
+  # timezone conversion -- not the raw stamped hour).
+  rider_cost_per_order_inr_by_placed_hour_ist:
+    0: 58
+    1: 58
+    2: 58
+    3: 58
+    4: 42
+    5: 42
+    6: 34
+    7: 34
+    8: 34
+    9: 34
+    10: 34
+    11: 34
+    12: 34
+    13: 34
+    14: 34
+    15: 34
+    16: 34
+    17: 34
+    18: 34
+    19: 34
+    20: 34
+    21: 34
+    22: 42
+    23: 42
+
+# ---------------------------------------------------------------------------
+# Contribution margin: dual track.
+#
+# The cost sheet's margin formula does not mention refunds. That leaves a
+# genuine fork, settled as two labelled tracks instead of one blended number:
+#   * headline (Q6/Q7 answer table): cost-sheet-literal -- refunds are not
+#     subtracted in the margin build-up.
+#   * decision (CFO memo): refund-adjusted -- linked refunds are subtracted,
+#     because that is the cash the business actually keeps.
+# Both are always shown with their labels; the difference between them is
+# itself reported. Neither track may be quoted without its label.
+# ---------------------------------------------------------------------------
+margin:
+  formula_before_store_cost: "net_revenue - rider_cost - packaging_cost"
+  formula_fully_loaded: "margin_before_store_cost - allocated night store cost"
+  tracks:
+    headline:
+      name: "cost_sheet_literal"
+      used_for: ["Q6", "Q7", "M2 headline"]
+      refund_treatment: "not subtracted (as the cost sheet implies)"
+    decision:
+      name: "refund_adjusted"
+      used_for: ["CFO memo", "M2 decision view"]
+      refund_treatment: "linked refund amount subtracted from the original order"
+  # Store cost is an aggregate over store-nights, never a per-order column
+  # in the cleaned mart. It is allocated per city (each city's night orders
+  # carry that city's store-night cost), not pooled across cities: pooling
+  # would let a dense city subsidise a sparse one and can flip which city
+  # looks worst (Q7). Pooled allocation is a labelled sensitivity only.
+  store_cost_allocation: "per_city"
+  # Fully-loaded margin is only defined for slices that are whole unions of
+  # store-nights (e.g. all night orders, one city at night, one week at
+  # night). For any other slice (an hour band inside the night, one
+  # experiment group) only margin-before-store-cost is shown, with the
+  # reason -- never a pro-rata allocation dressed up as the headline.
+  fully_loaded_only_for: "whole store-night unions"
+
+# ---------------------------------------------------------------------------
+# Store-night grid: the denominator that makes "including store-nights
+# with no orders" (Q6) true by construction.
+# 16 night-enabled stores (4 per city) x 56 nights since launch
+# (28 Sep..22 Nov 2026 inclusive) = 896 store-nights. The grid is built
+# first and orders are joined onto it, so a zero-order store-night still
+# contributes its Rs 2,300. (Profiling found zero such nights in this
+# dataset; the grid is still the proof, and the break-even unit.)
+# Only night-enabled stores are charged; charging all 28 stores is a
+# labelled sensitivity, not the headline.
+# ---------------------------------------------------------------------------
+store_night_grid:
+  night_enabled_stores_only: true
+  stores_total: 28
+  night_enabled_stores: 16
+  night_enabled_stores_per_city: 4
+  first_night_date: "2026-09-28"
+  last_night_date_inclusive: "2026-11-22"
+  nights: 56
+  store_nights: 896
+  include_zero_order_store_nights: true
+  cost_per_store_night_inr: 2300    # mirrors costs.night_store_cost_*; config checks they agree
+
+# ---------------------------------------------------------------------------
+# Analysis population and cleaning settlements.
+# ---------------------------------------------------------------------------
+population:
+  # Answers are on cleaned, delivered orders unless a question says
+  # otherwise (Q10/Q11 are about the raw file). Cancelled and refund rows
+  # are handled explicitly and counted, never silently dropped.
+  analysis_status: "DELIVERED"
+  statuses: ["DELIVERED", "CANCELLED", "REFUNDED"]
+  # Cleaning waterfall order is fixed: test orders first, then dedup.
+  # The order matters for Q10's reconciliation (see settlements.q10).
+  waterfall_order: ["remove_test_orders", "deduplicate"]
+  test_orders:
+    marker: "is_test / C_TEST_QA customer"
+    removed_first: true
+  duplicates:
+    # Dedup key is order_id + status, after city/timezone normalisation.
+    # Exact-row dedup is the trap: app and legacy copies of the same order
+    # differ in city spelling, source and timestamp format, so exact-row
+    # matching misses most duplicates. (On this file order_id alone removes
+    # the same count because refund IDs carry an "-R" suffix; order_id+status
+    # is shipped as the safer semantics and defended as such.)
+    key: ["order_id", "status"]
+    exact_row_dedup_is_trap: true
+  refunds:
+    # Refund rows are negative rows, status REFUNDED, order_id = original
+    # order_id + "-R". Strip the suffix to link a refund to its order.
+    id_suffix: "-R"
+    link_by: "original order_id (suffix stripped)"
+    # A refund is attributed to its ORIGINAL order's city and night/day
+    # class (not to the refund timestamp, which is ~6h later and would push
+    # night refunds into the morning). Timestamp attribution is a labelled
+    # sensitivity for Q2/Q9.
+    attribution: "original_order"
+    amount_sign_in_cleaned_table: "positive amount linked to original order"
+
+# ---------------------------------------------------------------------------
+# Settled definitions for the 12 questions (the forks, decided once).
+# ---------------------------------------------------------------------------
+settlements:
+  # Q2: net GMV = GMV minus refunds ONLY. Discount is not subtracted here
+  # (discount already enters net revenue in the margin build-up; subtracting
+  # it again in net GMV would double-count it).
+  net_gmv:
+    formula: "gmv - refunds"
+    subtract_discount: false
+    refund_attribution: "original_order"
+    population: "cleaned delivered orders since launch, by original order city"
+  # Q4: AOV is gross GMV per delivered order, night and day both since launch.
+  aov:
+    formula: "sum(gmv) / delivered orders"
+    gross_not_net_of_refunds: true
+  # Q5: on-time means delivered_minutes <= promised_minutes ("within the
+  # promised minutes" includes exactly on the promise). The strict <
+  # variant is a labelled sensitivity; many night orders sit exactly on the
+  # promise, so the boundary choice moves the headline materially.
+  # Promise asymmetry travels with the headline: night promise is 15 min,
+  # day promise is 10 min.
+  on_time:
+    operator: "<="
+    formula: "delivered_minutes <= promised_minutes"
+    sensitivity_operator: "<"
+  # Q8: repeat = 2 or more night orders since launch, among customers with
+  # at least 1 night order since launch. (Not "ordered again after a first
+  # night order in a later week", and not including pre-launch orders --
+  # there are no pre-launch night orders by construction.)
+  q8_night_repeat:
+    denominator: "customers with >= 1 night order since launch"
+    numerator: "customers with >= 2 night orders since launch"
+    min_night_orders: 2
+  # Q9: refund rate = refunded GMV / GMV, night and day since launch,
+  # refunds attributed to the original order (see population.refunds).
+  refund_rate:
+    formula: "sum(linked refund amount) / sum(gmv)"
+    refund_attribution: "original_order"
+  # Q10: headline is the number of duplicate rows in the RAW file; the
+  # cleaning waterfall removes slightly fewer at the dedup step because
+  # some duplicates sit inside test rows removed one step earlier.
+  # Both numbers are reported and reconciled -- the question asks what was
+  # "removed", so an unreconciled headline would not answer it.
+  # Expected values below are profiling targets to check against, not
+  # constants to copy into the answer table.
+  q10_duplicates:
+    headline_definition: "duplicate rows in raw file by order_id+status"
+    expected_headline: 3702
+    expected_waterfall_step_removed: 3685
+    expected_overlap_inside_test_rows: 17
+    reconciliation: "3702 raw duplicates = 3685 removed at dedup step + 17 already removed with test rows"
+    trap_alternative_exact_row: 1133
+  # Q11: raw rows stamped in UTC (legacy_pos source, "Z" suffix).
+  q11_utc_rows:
+    definition: "raw rows with UTC timestamps (source_system=legacy_pos)"
+    expected: 102224
+  # Q12 / experiment: intention-to-treat. Denominator is ASSIGNED users
+  # (everyone randomised), not users who ordered -- dividing by orderers
+  # would condition on a post-treatment outcome and bias the lift.
+  # Lift is computed from unrounded means.
+  experiment:
+    groups: ["free_delivery", "control"]
+    estimand: "night orders per assigned user since launch (ITT)"
+    denominator: "assigned users"
+    lift_formula: "(free_delivery mean - control mean) / control mean"
+    lift_from_unrounded_means: true
+
+# ---------------------------------------------------------------------------
+# Dashboard filter algebra (M5): single-select-or-all.
+# Each filter is either one value or "All" -- never a multi-select subset.
+# Multi-select breaks exact repeat-rate and store-cost semantics (a subset
+# of cities/weeks is not a whole store-night union in general) and explodes
+# the state space that must be parity-tested. Comparison across values is
+# served by drill-down tables, not by multi-select.
+# State count: (4 cities + All) x (6 bands + All) x (8 launch weeks + All)
+#              x (2 groups + All) = 5 x 7 x 9 x 3 = 945 states.
+# ---------------------------------------------------------------------------
+dashboard:
+  filter_algebra: "single_select_or_all"
+  all_label: "All"
+  filters:
+    city: ["All", "Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
+    hour_band: ["All", "Night", "Early", "Morning", "Afternoon", "Evening", "Late"]
+    week: "All, or one launch week 9..16 (since-launch weeks only)"
+    experiment_group: ["All", "free_delivery", "control"]
+  state_count: 945
+  # Two always-visible margin KPIs, so a KPI never silently changes meaning
+  # when a filter changes:
+  #   1. contribution before store cost -- defined for every slice;
+  #   2. fully-loaded contribution -- only for whole store-night unions,
+  #      otherwise shown as unavailable with the reason.
+  margin_kpis:
+    always_shown: "contribution_before_store_cost_per_order"
+    conditional: "fully_loaded_contribution_per_order (whole store-night unions only)"
+  # Drill-down stops at store-night aggregates. No order- or customer-grain
+  # rows in the public dashboard: hashed IDs are enumerable and
+  # quasi-identifying, and store cost only exists at store-night grain.
+  drill_down_grain: "store_night"
+  public_data: "aggregates only, no PII (outputs/dashboard_data.json)"
+
+# ---------------------------------------------------------------------------
+# Money and rounding: exact aggregate arithmetic (integer paise sums where
+# exactness is needed), rounding once at render. Ratios are stored and
+# rendered as numerator/denominator pairs -- never average per-order or
+# per-store-night ratios to get a headline (mean-of-ratios trap).
+# ---------------------------------------------------------------------------
+money:
+  exact_aggregate_arithmetic: true
+  rounding: "once, at render"
+  ratios_as_numerator_denominator: true
+  never_average_averages: true
+
+# Raw input files expected in the data directory (see zippto/config.py for
+# how the data directory itself is resolved). Raw data is never committed.
+raw_files:
+  - "orders.csv"
+  - "customers.csv"
+  - "stores.csv"
+  - "riders.csv"
+  - "experiment_assignment.csv"
+  - "cost_sheet.json"
+  - "cost_rider_by_hour.csv"
+  - "questions.md"

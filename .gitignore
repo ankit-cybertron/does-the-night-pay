@@ -1,0 +1,15 @@
+# Raw data is never committed (row-level customer data).
+data/raw/
+*.parquet
+outputs/*.parquet
+
+# Environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local scratch
+.DS_Store
+*.log
