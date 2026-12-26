@@ -57,32 +57,93 @@ INK, NIGHT, AMBER, TEAL, RED, GREEN, MUTED = (
     "#14213D", "#1D3557", "#E8A33D", "#0E7C7B", "#C0392B", "#1E8449", "#64748B")
 ALL = "All"
 
+
+def _font_css():
+    import base64
+    faces = [("Fraunces Variable", "fraunces-latin.woff2", "100 900"),
+             ("IBM Plex Sans", "plex-sans-400.woff2", "400"),
+             ("IBM Plex Sans", "plex-sans-600.woff2", "600"),
+             ("IBM Plex Mono", "plex-mono-500.woff2", "500")]
+    out = []
+    for family, fname, weight in faces:
+        f = ROOT / "app" / "fonts" / fname
+        fb = ROOT / "app" / "fonts" / (fname + ".b64")
+        if fb.exists():
+            b64 = "".join(fb.read_text().split())
+        elif f.exists():
+            b64 = base64.b64encode(f.read_bytes()).decode()
+        else:
+            continue
+            out.append(f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,{b64}) "
+                       f"format('woff2');font-weight:{weight};font-display:swap}}")
+    return "".join(out)
+
 st.set_page_config(page_title="Does the night pay? — Zippto Night Owl",
                    page_icon="🦉", layout="wide",
                    initial_sidebar_state="auto")
 
-st.markdown("""
-<style>
-  .block-container{padding-top:1.2rem;max-width:1240px}
-  h1,h2,h3{color:#14213D;letter-spacing:-.01em}
-  [data-testid="stSidebar"]{background:#0B1526}
+st.markdown("<style>" + _font_css() + """
+  :root{--ink:#14213D;--navy:#1D3557;--deep:#08111F;--amber:#E8A33D;--teal:#0E7C7B;
+        --red:#B42318;--green:#157347;--muted:#52637A;--grid:#D9E1EC}
+  html,body,[class*="css"]{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
+  .stApp{background:#EDF1F6}
+  .block-container{padding-top:1.4rem;max-width:1240px}
+  h1,h2,h3{font-family:"Fraunces Variable",Georgia,serif;color:var(--ink);
+           letter-spacing:-.01em;font-weight:580}
+  h2{font-size:1.55rem;margin-top:1.6rem}
+  [data-testid="stSidebar"]{background:var(--deep)}
   [data-testid="stSidebar"] label,[data-testid="stSidebar"] p,[data-testid="stSidebar"] h3{color:#E2E8F0 !important}
-  [data-testid="stSidebar"] input{color:#14213D !important}
+  [data-testid="stSidebar"] input{color:var(--ink) !important}
   [data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"]>div{
-      background:#16263F;border-color:#2B4566;color:#F8FAFC}
-  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:.4rem 0 1rem}
-  .kpi{background:#fff;border:1px solid #E2E8F0;border-top:3px solid #1D3557;border-radius:12px;
-       padding:12px 14px;box-shadow:0 1px 3px rgba(20,33,61,.06)}
-  .kpi .l{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#64748B;font-weight:700}
-  .kpi .v{font-size:25px;font-weight:800;color:#14213D;font-variant-numeric:tabular-nums;line-height:1.25}
-  .kpi .n{font-size:12px;color:#64748B}
-  .kpi.neg{border-top-color:#C0392B}.kpi.neg .v{color:#C0392B}
-  .kpi.pos{border-top-color:#1E8449}.kpi.pos .v{color:#1E8449}
-  .kpi.undef{border-top-color:#CBD5E1}.kpi.undef .v{color:#94A3B8;font-size:17px;padding-top:5px}
-  .verdict{background:#FFF7E8;border:1px solid #F2D8A7;border-left:5px solid #E8A33D;
-           border-radius:10px;padding:12px 16px;color:#14213D}
-  .foot{color:#64748B;font-size:12px;border-top:1px solid #E2E8F0;padding-top:8px;margin-top:18px}
-  @media (max-width:640px){.kpi-row{grid-template-columns:1fr 1fr}.kpi .v{font-size:20px}}
+      background:#12233F;border-color:#2B4566;color:#F8FAFC;border-radius:10px;min-height:46px}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:.5rem 0 1.1rem}
+  .kpi{background:#FBFCFE;border:1px solid var(--grid);border-radius:14px;padding:15px 17px;
+       transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+       animation:rise .45s ease both}
+  .kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(8,17,31,.13);border-color:#B9C8DC}
+  @keyframes rise{from{transform:translateY(10px)}to{transform:none}}
+  .kpi .l{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;
+          text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .v{font-family:"Fraunces Variable",Georgia,serif;font-size:clamp(20px,1.9vw,27px);font-weight:620;
+          color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+  .kpi .n{font-size:12.5px;color:var(--muted);line-height:1.45}
+  .kpi.neg .v{color:var(--red)} .kpi.pos .v{color:var(--green)}
+  .kpi.undef .v{color:#52637A;font-size:19px;padding-top:6px}
+  .verdict{background:#0E1E38;border-radius:14px;padding:18px 21px;color:#EAF0F8;
+           line-height:1.65;font-size:1.02rem}
+  .verdict b{color:#FFC978;font-family:"Fraunces Variable",Georgia,serif}
+  .decision-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.4rem 0 1rem}
+  .decision-strip>div{background:#FFF4DE;border:1px solid #EBCB8B;border-radius:14px;
+                      padding:15px 18px;line-height:1.6;color:#4A3A12}
+  .decision-strip b{font-family:"Fraunces Variable",Georgia,serif}
+  .heat{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:.6rem 0}
+  .heat-cell{border-radius:12px;padding:13px 12px;border:1px solid rgba(20,33,61,.08);
+             transition:transform .18s ease}
+  .heat-cell:hover{transform:translateY(-2px)}
+  .heat-cell.is-night{outline:2px solid var(--amber);outline-offset:-2px;background:#FFF1D6 !important}
+  .heat-band{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+             letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .heat-val{font-family:"Fraunces Variable",Georgia,serif;font-size:23px;font-weight:620;line-height:1.2}
+  .heat-sub{font-size:12px;color:var(--muted)}
+  .gauge{margin:2.2rem 0 .4rem;padding:0 6px}
+  .gauge-track{position:relative;height:16px;border-radius:999px;background:#E3EAF3}
+  .gauge-fill{position:absolute;top:0;bottom:0;left:0;border-radius:999px;
+              background:linear-gradient(90deg,var(--amber),#D9822B);
+              animation:gauge-in 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+  @keyframes gauge-in{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+  .gauge-line{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--red);border-radius:2px}
+  .gauge-line span{position:absolute;top:-27px;left:50%;transform:translateX(-50%);white-space:nowrap;
+                   font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--red)}
+  .gauge-dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--deep);
+             border:3px solid #fff;box-shadow:0 3px 10px rgba(8,17,31,.35);transform:translate(-50%,-50%)}
+  .gauge-dot span{position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;
+                  font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600}
+  .foot{color:var(--muted);font-size:12.5px;border-top:1px solid var(--grid);padding-top:10px;margin-top:20px}
+  [data-testid="stTabs"] button{font-weight:600;min-height:44px}
+  @media (max-width:760px){.decision-strip{grid-template-columns:1fr}.heat{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:640px){.kpi-row{grid-template-columns:1fr 1fr}.kpi .v{font-size:22px}.heat{grid-template-columns:repeat(2,1fr)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+    .kpi:hover,.heat-cell:hover{transform:none}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -119,14 +180,14 @@ def owl_title():
     owl = Path(__file__).resolve().parent.parent / "assets" / "owl.svg"
     img = ""
     if owl.exists():
-        img = '<img alt="Night owl" width="52" style="vertical-align:middle;margin-right:10px" src="data:image/svg+xml;base64,' + base64.b64encode(owl.read_bytes()).decode() + '"/>'
+        img = '<img alt="Night owl" width="72" style="vertical-align:middle;margin-right:14px" src="data:image/svg+xml;base64,' + base64.b64encode(owl.read_bytes()).decode() + '"/>'
     st.markdown(f"<h1>{img}Does the night pay?</h1>", unsafe_allow_html=True)
 
 def plotly_layout(fig, title, ytitle=None, height=360):
-    fig.update_layout(title=dict(text=title, font=dict(color=INK, size=15)),
+    fig.update_layout(title=dict(text=title, font=dict(color=INK, size=17, family="Fraunces Variable, Georgia, serif")),
                       height=height, margin=dict(l=10, r=10, t=48, b=10),
                       paper_bgcolor="white", plot_bgcolor="white",
-                      font=dict(color="#334155"), legend=dict(orientation="h", y=1.08))
+                      font=dict(color="#334155", family="IBM Plex Sans, system-ui, sans-serif"), legend=dict(orientation="h", y=1.08))
     fig.update_xaxes(gridcolor="#EEF2F7")
     fig.update_yaxes(gridcolor="#EEF2F7", title=ytitle, zerolinecolor="#94A3B8")
     return fig
@@ -258,33 +319,53 @@ slice_label = " · ".join(x for x in [city if city != ALL else "All cities",
                                      group if group != ALL else "All groups"])
 
 # ------------------------------------------------- React hero (enhancement)
+fee = data.get("meta", {}).get("night_fee_inr")
 hero_cards = [
+    dict(label="Night margin, fully loaded",
+         value=inr(headline.get("margin_fully_loaded_per_night_order")),
+         note="per night order · refund-adjusted "
+              + inr(headline.get("margin_refund_adj_fully_loaded_per_night_order")),
+         tone="neg"),
     dict(label="Night margin before store cost",
          value=inr(headline.get("margin_before_store_per_night_order")),
          note="per night order, since launch", tone="pos"),
-    dict(label="Night margin fully loaded",
-         value=inr(headline.get("margin_fully_loaded_per_night_order")),
-         note="after ₹2,300/store-night", tone="neg"),
     dict(label="Orders / store-night",
-         value=f"{headline.get('mean_orders_per_store_night', float('nan')):.1f}",
-         note=f"break-even ≈ {headline.get('break_even_orders_per_store_night', float('nan')):.1f}",
+         value=f"{headline.get('mean_orders_per_store_night', float('nan')):.2f}",
+         note=f"break-even ≈ {headline.get('break_even_orders_per_store_night', float('nan')):.2f}",
          tone=""),
-    dict(label="Free-delivery lift (pooled)",
-         value=f"+{headline.get('experiment_lift_pct', float('nan')):.1f}%",
-         note="decays to ~0 by week 8 — see Experiment", tone=""),
+    dict(label="Free-delivery lift, pooled",
+         value=f"+{headline.get('experiment_lift_pct', float('nan')):.2f}%",
+         note="decays to ~0 by the last week — see Experiment", tone=""),
 ]
 try:
     kpi_band = components.declare_component(
         "kpi_band", path=str(ROOT / "frontend" / "components" / "kpi_band"))
+    import base64 as _b64
+    _owl = ROOT / "assets" / "owl.svg"
     kpi_band(title="Does the night pay?",
-             subtitle="Night orders earn before store cost and lose after it: the fixed "
-                      "₹2,300 per store-night is spread over too few orders. "
-                      "Every figure below is filterable and traceable to aggregates.",
+             owl=("data:image/svg+xml;base64," + _b64.b64encode(_owl.read_bytes()).decode())
+                 if _owl.exists() else "",
+             subtitle="Midnight–4 AM orders earn before store cost and lose after it. "
+                      "The fixed cost of keeping a store open all night is spread over "
+                      "too few orders — density, not the order itself, is the problem.",
              cards=hero_cards, key="kpi_band", default=None)
 except Exception:
     st.title("Does the night pay?")  # native fallback; KPIs below are the scored surface
 
-st.markdown(f"**Showing:** {slice_label} &nbsp;·&nbsp; cleaned delivered orders since launch")
+dec = data.get("decision", {}).get("footprint", {})
+if dec:
+    st.markdown(
+        '<div class="decision-strip">'
+        f'<div><b>Decision 1 — footprint.</b> Pilot consolidation {dec.get("current_stores")} → '
+        f'{dec.get("pilot_stores")} night stores, gated on retention (break-even '
+        f'{dec.get("break_even_retention_pct", float("nan")):.1f}%). Do not exit a city.</div>'
+        f'<div><b>Decision 2 — fee waiver.</b> Withdraw the blanket waiver, restore the '
+        f'₹{fee:g} night fee. Necessary in every scenario, sufficient in none.</div></div>',
+        unsafe_allow_html=True)
+st.caption("Hero figures are since launch, unfiltered, and do not follow the filters. "
+           "This is a pilot, not a closure, because store-cost avoidability and day "
+           "spillover are still unmeasured.")
+st.markdown(f"**This slice:** {slice_label} &nbsp;·&nbsp; cleaned delivered orders since launch")
 if orders == 0:
     st.info("No delivered orders in this slice. KPIs are shown as unavailable rather "
             "than zero — e.g. Early [04,06) is empty since launch by design of the "
@@ -304,17 +385,50 @@ kpi_cards([
     ("On-time", fmt_pct(on_time), "delivered ≤ promised minutes", ""),
 ])
 
-tabs = st.tabs(["Executive", "Unit economics", "Operations", "Experiment",
+tabs = st.tabs(["Verdict", "Unit economics", "Operations", "Experiment",
                 "Data quality", "Bonus"])
 
 # ------------------------------------------------------------------ Executive
 with tabs[0]:
-    st.markdown('<div class="verdict"><b>Verdict in one line:</b> nights are '
+    st.markdown('<div class="verdict"><b>Verdict:</b> nights are '
                 'contribution-positive before store cost and negative after it — '
                 'density per store-night, not order-level economics, is the problem. '
                 'The fee waiver lifts orders but the lift decays; it does not fix '
                 'the fixed-cost spread.</div>', unsafe_allow_html=True)
     st.write("")
+    if len(cube):
+        st.subheader("Where the margin lives, by hour band")
+        agg_h = cube.copy()
+        if city != ALL:
+            agg_h = agg_h[agg_h.city == city]
+        if week != ALL:
+            agg_h = agg_h[agg_h.week.astype(str) == week]
+        if group != ALL:
+            agg_h = agg_h[agg_h.group == group]
+        gh = agg_h.groupby("hour_band").agg(orders=("orders", "sum"),
+                                            margin=("margin_before_store", "sum"))
+        cells, vals = [], []
+        for b in dims.get("hour_bands", []):
+            o = int(gh.orders.get(b, 0)) if b in gh.index else 0
+            m = float(gh.margin.get(b, 0)) / o if o else None
+            vals.append(m)
+            cells.append((b, o, m))
+        known = [v for v in vals if v is not None]
+        lo, hi = (min(known), max(known)) if known else (0, 1)
+        html = ['<div class="heat">']
+        for i, (b, o, m) in enumerate(cells):
+            alpha = 0.14 + 0.72 * (m - lo) / ((hi - lo) or 1) if m is not None else 0
+            bg = f"rgba(14,124,123,{alpha:.2f})" if m is not None else "#E8EDF3"
+            fg = "#FFFFFF" if alpha > 0.45 and i != 0 else "inherit"
+            sub = "#D8EDEA" if alpha > 0.45 and i != 0 else "var(--muted)"
+            html.append(f'<div class="heat-cell {"is-night" if i == 0 else ""}" style="background:{bg};color:{fg}">'
+                        f'<div class="heat-band" style="color:{sub}">{b.split(" ")[0]}</div>'
+                        f'<div class="heat-val">{inr(m, 0) if m is not None else "no orders"}</div>'
+                        f'<div class="heat-sub" style="color:{sub}">{indian(o) + " orders" if o else "empty since launch"}</div></div>')
+        html.append("</div>")
+        st.markdown("".join(html), unsafe_allow_html=True)
+        st.caption("Contribution before store cost, ₹/order, in the current filter slice. "
+                   "Night is outlined in amber.")
     if len(cube):
         by_band = (filtered(cube.assign(hour_band=cube.hour_band), use_group=True)
                    if band == ALL else cube)
@@ -404,6 +518,19 @@ with tabs[1]:
                          cm.round(2),
                          "Horizontal bars per city, per-city store allocation; worst city "
                          "is the most negative bar.", "ue_city")
+    cur = headline.get("mean_orders_per_store_night")
+    be0 = headline.get("break_even_orders_per_store_night")
+    if cur and be0:
+        st.subheader("Density against break-even")
+        scale = be0 * 1.25
+        st.markdown(
+            f'<div class="gauge"><div class="gauge-track">'
+            f'<div class="gauge-fill" style="width:{100*cur/scale:.1f}%"></div>'
+            f'<div class="gauge-line" style="left:{100*be0/scale:.1f}%"><span>break-even {be0:.2f}</span></div>'
+            f'<div class="gauge-dot" style="left:{100*cur/scale:.1f}%"><span>{cur:.2f} now</span></div>'
+            f'</div></div>', unsafe_allow_html=True)
+        st.caption(f"Density must rise {(be0/cur-1)*100:.0f}% at the current mix, or the "
+                   "footprint must shrink. That gap is the whole decision.")
     if len(store_nights):
         be = headline.get("break_even_orders_per_store_night")
         fig = go.Figure(go.Histogram(x=store_nights.orders, nbinsx=28, marker_color=NIGHT))
@@ -425,6 +552,22 @@ with tabs[1]:
         st.dataframe(scen, width="stretch", hide_index=True)
         st.caption("Fee and density are substitutes. Removing the waiver helps in "
                    "every branch and fixes nights in none, at current footprint.")
+    risks = data.get("risks", {})
+    if risks:
+        st.subheader("What could flip this decision")
+        st.markdown(
+            f"- **Avoidability:** closing only pays if at least "
+            f"{risks['avoidability_break_even_pct']:.1f}% of the store-night cost is "
+            f"truly avoidable — unmeasured today.\n"
+            f"- **Day spillover:** ever-night users carry a "
+            f"{inr(risks['day_margin_pool_8wk_inr'], 0)} day-margin pool over eight "
+            f"weeks; closing destroys value if it wipes out over "
+            f"{risks['spillover_flip_pct_full_avoidable']:.1f}% of it at full "
+            f"avoidability ({risks['spillover_flip_pct_80_avoidable']:.1f}% at 80%).\n"
+            f"- **Retention gate:** expand again only if the pilot retains at least "
+            f"{data.get('decision', {}).get('footprint', {}).get('break_even_retention_pct', float('nan')):.1f}% "
+            f"of orders inside the promised minutes.")
+        st.caption(risks.get("note", "") + ".")
 
 # ----------------------------------------------------------------- Operations
 with tabs[2]:
@@ -482,6 +625,16 @@ with tabs[3]:
             st.markdown(f'<div class="verdict">{summ["steady_state_note"]}</div>',
                         unsafe_allow_html=True)
             st.write("")
+    inc = data.get("experiment_inference", {}).get("incremental", {})
+    if inc:
+        kpi_cards([
+            ("Fee forgone / incremental order",
+             inr(inc.get("fee_forgone_per_incremental_order_inr"), 0),
+             "what each extra night order cost in waived fees", "neg"),
+            ("Incremental margin / incremental order",
+             inr(inc.get("incremental_margin_pre_store_per_incremental_order_inr"), 0),
+             "before store cost; the waiver pays to lose more", "neg"),
+        ])
     if len(exp):
         free = exp[exp.group == "free_delivery"].sort_values("week")
         fig = go.Figure()
