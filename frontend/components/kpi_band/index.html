@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Owl KPI band</title>
+<style>
+  /* Static prebuilt Streamlit custom component: no build step, no CDN,
+     no external requests. Progressive enhancement only — every number
+     shown here is also rendered natively by app/streamlit_app.py. */
+  *{box-sizing:border-box} body{margin:0;padding-top:4px;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:transparent}
+  .hero{background:linear-gradient(120deg,#0B1526 0%,#1D3557 62%,#274B73 100%);color:#F8FAFC;
+        border-radius:16px;padding:22px 22px 18px;margin:2px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;right:-40px;top:-60px;width:190px;height:190px;border-radius:50%;
+        background:radial-gradient(circle,#E8A33D33 0%,transparent 68%)}
+  .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#E8A33D;font-weight:700}
+  h1{margin:4px 0 2px;font-size:clamp(20px,3.4vw,30px);line-height:1.15;font-weight:800}
+  .sub{color:#CBD5E1;font-size:13.5px;max-width:72ch}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px;position:relative}
+  .card{background:#FFFFFF14;border:1px solid #FFFFFF2B;border-radius:12px;padding:12px 14px}
+  .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#CBD5E1;font-weight:600}
+  .value{font-size:clamp(20px,2.6vw,27px);font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .note{font-size:12px;color:#CBD5E1;margin-top:2px}
+  .neg{color:#FCA5A5}.pos{color:#6EE7B7}
+  @media (max-width:560px){.hero{padding:16px}.cards{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div class="hero" role="region" aria-label="Headline night economics">
+  <div class="kicker">Zippto Night Owl · midnight–4 AM</div>
+  <h1 id="title">Does the night pay?</h1>
+  <div class="sub" id="sub"></div>
+  <div class="cards" id="cards"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  function send(type, data){
+    var msg = Object.assign({isStreamlitMessage:true, type:type}, data||{});
+    window.parent.postMessage(msg, "*");
+  }
+  function setHeight(){ send("streamlit:setFrameHeight", {height: document.body.scrollHeight + 6}); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function render(args){
+    if(!args) return;
+    if(args.title) document.getElementById("title").textContent = args.title;
+    document.getElementById("sub").textContent = args.subtitle || "";
+    var html = (args.cards||[]).map(function(c){
+      var cls = c.tone==="neg" ? "value neg" : c.tone==="pos" ? "value pos" : "value";
+      return '<div class="card"><div class="label">'+esc(c.label)+'</div>'+
+             '<div class="'+cls+'">'+esc(c.value)+'</div>'+
+             '<div class="note">'+esc(c.note)+'</div></div>';
+    }).join("");
+    document.getElementById("cards").innerHTML = html;
+    setHeight();
+  }
+  window.addEventListener("message", function(ev){
+    var d = ev.data || {};
+    if(d.type === "streamlit:render") render(d.args);
+  });
+  window.addEventListener("resize", setHeight);
+  send("streamlit:componentReady", {apiVersion: 1});
+  setHeight();
+})();
+</script></body></html>
