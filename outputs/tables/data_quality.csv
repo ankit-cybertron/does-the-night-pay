@@ -1,0 +1,7 @@
+issue,rows_affected,fix,before,after
+"Test orders (is_test flag / QA test account, GMV Rs 1)",917,Removed first in waterfall,340249 raw rows,339332 rows
+Duplicate order rows (same order id + status; copies differ in source/city spelling/timestamp format),3685,"Dedup on (order id, status), app copy kept; exact-row dedup would remove only 1133 raw",3702 duplicate rows in raw file (Q10),3685 removed after test drop; 0 duplicates remain
+"City spellings (13 variants: Bangalore/BLR/Bombay/Gurgaon/Hyd, case and trailing spaces)",100931,"Explicit alias map 13 -> 4, validated against stores dimension",13 spellings,4 cities; 0 mismatches vs store city
+Mixed UTC/IST timestamps (legacy_pos rows carry Z-suffix UTC; app rows naive IST),102224,"Parse legacy_pos as UTC, convert to Asia/Kolkata; app as IST",102224 raw rows in UTC (Q11),All timestamps IST-aware; night window applied in IST
+Cancelled orders in file,8661,Excluded from delivered analysis population; counted in waterfall,8793 raw cancelled,"8661 cleaned cancelled, 0 in delivered table"
+"Refunds as separate negative rows (status REFUNDED, id = original + '-R', negative GMV)",10005,"Strip '-R', link to original delivered order; attribute to original order's city/night/since-launch",10128 raw refund rows; literal id join matches 0,"10005 cleaned refunds, 10005 linked to a delivered order"
