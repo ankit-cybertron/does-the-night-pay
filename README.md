@@ -83,11 +83,13 @@ The pipeline cleans the raw orders through a fixed-order waterfall with a ledger
 
 The dashboard reads only committed aggregates (`outputs/dashboard_data.json` / `outputs/metrics.json`), so it runs from a clean clone without the raw dataset. Filters: city, hour band, week, experiment group (single-select-or-all, so repeat-rate and store-cost semantics stay exact), with drill-down city → store → store-night aggregates. If the hosted copy has gone to sleep after inactivity, use its wake button; the data does not change while it sleeps.
 
-Live dashboard: (pending Ankit approval to deploy; run locally: streamlit run app/streamlit_app.py)
-Public report: report/report.pdf in this repo (public link pending Ankit approval)
+Live React twin (Lovable): https://does-the-night-pay.lovable.app
+Scored Streamlit dashboard: deploy pending (run locally: streamlit run app/streamlit_app.py)
+Cloudflare Pages twin: publish pending
+Public report: [report/report.md](report/report.md) · CFO memo: [report/cfo_memo.md](report/cfo_memo.md)
 
-<!-- COORDINATOR: fill the two URLs above only after Ankit approves deploy/publish.
-     Until then leave the placeholders; a guessed or stale link is worse than none. -->
+Note: binary files (report/memo PDFs, chart and screenshot PNGs) are not stored in this repo snapshot; the PDFs are hosted on the Lovable/Cloudflare twin sites, and charts regenerate from the pipeline.
+
 
 ### 4. Run the tests and parity checks
 
